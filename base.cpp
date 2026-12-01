@@ -75,17 +75,9 @@ const ll M = 1e9 + 7;
 const ll N = 2e5 + 7;
 const ll modinvof2 = 500000004;
 
-//==============================CODE STARTS HERE==============================//
 
-
-
-
-void preprocessing(){
-
-}
 
 void solve(int testcases){
-    debug("Hello");
 
 }
 
@@ -94,7 +86,6 @@ int32_t main(){
 
     int t=1;
     cin>>t;
-    preprocessing();
     rep(i,1,t+1){
        solve(i);
     }
