@@ -36,8 +36,6 @@ namespace DnC
         return prv[n];
     }
 }
-// moving-window cost (Mo style), e.g. number of equal pairs inside a[l..r]: keep cl, cr, cnt[], cost
-// and move the window inside costOf; total movement is O(n log n) per layer
 
 // ---------- Knuth optimization ----------
 // dp[i][j] = min over i < k < j of dp[i][k] + dp[k][j] + w(i, j), dp[i][i+1] = 0

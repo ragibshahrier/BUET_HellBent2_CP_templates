@@ -6,14 +6,6 @@
 
 // ---- basics ----
 int modInv(int a) { return binExp((a % MOD + MOD) % MOD, MOD - 2); } // a must be non-zero mod MOD
-int invNum(int n) { return invFact[n] * fact[n - 1] % MOD; }           // 1/n for 1 <= n < N, O(1)
-int npr(int n, int r) { return (r < 0 || r > n) ? 0 : fact[n] * invFact[n - r] % MOD; }
-int multinomial(const vi &cnt)                                           // (sum c)! / prod c!
-{
-    int s = 0, res = 1;
-    for (int c : cnt) s += c, res = res * invFact[c] % MOD;
-    return fact[s] * res % MOD;
-}
 int ncrBig(int n, int r)                                                 // n up to 1e18, r < N and r < MOD
 {
     if (r < 0 || r > n) return 0;
@@ -51,28 +43,8 @@ struct Lucas                                                             // C(n,
     }
 };
 
-// ---- stars and bars ----
-int starsBars(int n, int k)                                              // x1+..+xk = n, xi >= 0
-{
-    if (n < 0 || k < 0) return 0;
-    if (k == 0) return n == 0;
-    return ncr(n + k - 1, k - 1);
-}
-int starsBarsPos(int n, int k) { return starsBars(n - k, k); }          // xi >= 1
-int starsBarsUpper(int n, int k, int u)                                  // 0 <= xi <= u (inclusion-exclusion)
-{
-    int res = 0;
-    for (int j = 0; j <= k && j * (u + 1) <= n; j++)
-    {
-        int term = ncr(k, j) * starsBars(n - j * (u + 1), k) % MOD;
-        res = (j & 1) ? (res - term + MOD) % MOD : (res + term) % MOD;
-    }
-    return res;
-}
-
-// ---- lattice paths, Catalan ----
+// ---- lattice paths ----
 int paths(int dx, int dy) { return (dx < 0 || dy < 0) ? 0 : ncr(dx + dy, dx); } // right dx, up dy
-int catalan(int n) { return (ncr(2 * n, n) - ncr(2 * n, n + 1) + MOD) % MOD; }
 int dyckFrom(int k, int b)                                               // k steps of +-1 from height b to 0, never below 0
 {                                                                        // = completions of a bracket prefix with balance b
     if (b < 0 || b > k || (k + b) % 2) return 0;
@@ -92,42 +64,6 @@ int gridPathsBlocked(int h, int w, vpi blocked)                          // (1,1
             f[i] = (f[i] - f[j] * paths(blocked[i].first - blocked[j].first, blocked[i].second - blocked[j].second) % MOD + MOD) % MOD;
     }
     return f[k - 1];
-}
-
-// ---- inclusion-exclusion families ----
-vi derangements(int n)                                                   // D[0..n]
-{
-    vi D(max(n + 1, 2LL));
-    D[0] = 1, D[1] = 0;
-    rep(i, 2, n + 1) D[i] = (i - 1) % MOD * ((D[i - 1] + D[i - 2]) % MOD) % MOD;
-    return D;
-}
-int surjections(int n, int k)                                            // onto maps n -> k = k! * S2(n, k), O(k log n)
-{
-    int res = 0;
-    rep(j, 0, k + 1)
-    {
-        int term = ncr(k, j) * binExp(k - j, n) % MOD;
-        res = (j & 1) ? (res - term + MOD) % MOD : (res + term) % MOD;
-    }
-    return res;
-}
-int stirling2(int n, int k) { return (k < 0 || k > n) ? 0 : surjections(n, k) * invFact[k] % MOD; } // single value
-int countDivisibleByAny(int n, const vi &d)                              // #x in [1, n] divisible by some d[i]; |d| <= ~20, exact
-{
-    int k = d.size(), total = 0;
-    rep(mask, 1, 1LL << k)
-    {
-        int l = 1;
-        rep(i, 0, k) if (mask >> i & 1)
-        {
-            l /= __gcd(l, d[i]);
-            if (l > n / d[i]) { l = n + 1; break; }                      // lcm too large: term is 0
-            l *= d[i];
-        }
-        total += (__builtin_popcountll(mask) & 1 ? 1 : -1) * (n / l);
-    }
-    return total;
 }
 
 // ---- Stirling, Bell, partitions (O(n^2) tables) ----
@@ -187,13 +123,6 @@ vi inversionCounts(int n, int K)                                         // dp[k
         dp = nd;
     }
     return dp;
-}
-int countCycles(const vi &p)                                             // p is a 0-indexed permutation
-{
-    int n = p.size(), c = 0;
-    vector<bool> seen(n, false);
-    rep(i, 0, n) if (!seen[i]) { c++; for (int j = i; !seen[j]; j = p[j]) seen[j] = true; }
-    return c;
 }
 
 // ---- Burnside ----
@@ -274,73 +203,3 @@ vi pruferEncode(int n, const vpi &edges)                                 // tree
     }
     return code;
 }
-
-// ---- number theory for counting ----
-vi mobius(int n)                                                         // mu[0..n], linear sieve
-{
-    vi mu(n + 1, 0), primes;
-    vector<bool> comp(n + 1, false);
-    if (n >= 1) mu[1] = 1;
-    rep(i, 2, n + 1)
-    {
-        if (!comp[i]) primes.pb(i), mu[i] = -1;
-        for (int p : primes)
-        {
-            if (i * p > n) break;
-            comp[i * p] = true;
-            if (i % p == 0) { mu[i * p] = 0; break; }
-            mu[i * p] = -mu[i];
-        }
-    }
-    return mu;
-}
-
-// ---- polynomials / generating functions ----
-void ntt(vi &a, bool invert)                                             // MOD must be 998244353 (primitive root 3)
-{
-    int n = a.size();
-    for (int i = 1, j = 0; i < n; i++)
-    {
-        int bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) swap(a[i], a[j]);
-    }
-    for (int len = 2; len <= n; len <<= 1)
-    {
-        int w = binExp(3, (MOD - 1) / len);
-        if (invert) w = binExp(w, MOD - 2);
-        for (int i = 0; i < n; i += len)
-        {
-            int wn = 1;
-            rep(j, 0, len / 2)
-            {
-                int u = a[i + j], v = a[i + j + len / 2] * wn % MOD;
-                a[i + j] = u + v < MOD ? u + v : u + v - MOD;
-                a[i + j + len / 2] = u - v >= 0 ? u - v : u - v + MOD;
-                wn = wn * w % MOD;
-            }
-        }
-    }
-    if (invert) { int ni = binExp(n, MOD - 2); for (int &x : a) x = x * ni % MOD; }
-}
-vi multiply(vi a, vi b)                                                  // polynomial product; naive if small or MOD != 998244353
-{
-    if (a.empty() || b.empty()) return vi();
-    int need = a.size() + b.size() - 1;
-    if (min(a.size(), b.size()) <= 32 || MOD != 998244353)
-    {
-        vi c(need, 0);
-        rep(i, 0, (int)a.size()) rep(j, 0, (int)b.size()) c[i + j] = (c[i + j] + a[i] * b[j]) % MOD;
-        return c;
-    }
-    int sz = 1;
-    while (sz < need) sz <<= 1;
-    a.resize(sz), b.resize(sz);
-    ntt(a, false), ntt(b, false);
-    rep(i, 0, sz) a[i] = a[i] * b[i] % MOD;
-    ntt(a, true);
-    a.resize(need);
-    return a;
-}
-
