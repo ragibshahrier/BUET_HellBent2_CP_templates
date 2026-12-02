@@ -1,5 +1,5 @@
 // dp optimizations: divide & conquer, Knuth, monotone convex hull trick, slope trick
-// (Li Chao tree for unsorted lines/queries: data_structures/li_chao.cpp)
+// (unsorted lines/queries: use a Li Chao tree)
 
 // ---------- divide & conquer optimization ----------
 // dp[j][i] = min over p < i of dp[j-1][p] + cost(p+1, i), when the best p (opt) is non-decreasing in i
