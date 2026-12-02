@@ -1,7 +1,7 @@
 // paste after base/cp_template.cpp. in main: phi_sieve(LIM), LIM = largest value looked up in phi / Phi (~n^(2/3) for Phi_du)
 
 // ================ Euler Totient ================
-// Uses: int(=ll), vi, rep, pb, binExp. __int128 needs GCC/Clang.
+// Uses: int(=ll), vi, rep, pb, all, binExp, Mint. __int128 needs GCC/Clang.
 // Don't paste together with the Mobius section (both define phi / primes).
 
 vector<int32_t> phi; // phi[i], i <= LIM (int32_t to save memory)
@@ -143,6 +143,14 @@ int sum_gcd_rect(int n, int m) // sum_{i<=n, j<=m} gcd(i, j), O(sqrt), needs phi
 int sum_gcd_i_lt_j(int n) { return (sum_gcd_rect(n, n) - n * (n + 1) / 2) / 2; } // sum over i < j
 
 // ---- coprime counting ----
+int coprime_pairs_square(int n) { return n ? 2 * Phi[n] - 1 : 0; } // ordered (a, b)
+int pairs_gcd_exact(int n, int g) { return coprime_pairs_square(n / g); }
+int pairs_gcd_prime(int n)
+{
+    int ans = 0;
+    for (int p : primes) { if (p > n) break; ans += coprime_pairs_square(n / p); }
+    return ans;
+}
 int count_coprime(int X, int n) // #x in [1, X] with gcd(x, n) = 1
 {
     vi ps;
@@ -168,4 +176,49 @@ int kth_coprime(int k, int n) // k-th positive integer coprime to n
         if (count_coprime(mid, n) >= r) hi = mid; else lo = mid + 1;
     }
     return full * n + lo;
+}
+Mint sum_coprime(int n) // sum of k <= n with gcd(k, n) = 1, mod MOD
+{
+    if (n == 1) return 1;
+    int ph = phi_single(n);
+    return n % 2 == 0 ? Mint(n / 2) * Mint(ph) : Mint(n) * Mint(ph / 2);
+}
+
+// ---- inverse phi ----
+bool is_prime_slow(int x)
+{
+    if (x < 2) return false;
+    for (int d = 2; d * d <= x; d++) if (x % d == 0) return false;
+    return true;
+}
+vi invCand, invSols;
+void dfs_inv(int i, int rem, int cur)
+{
+    if (rem == 1) invSols.pb(cur);
+    rep(j, i, (int)invCand.size())
+    {
+        int p = invCand[j];
+        if (rem % (p - 1) != 0) continue;
+        int r = rem / (p - 1), c = cur * p;
+        while (true)
+        {
+            dfs_inv(j + 1, r, c);
+            if (r % p != 0) break;
+            r /= p, c *= p;
+        }
+    }
+}
+vi inverse_phi(int k) // all n with phi(n) = k, sorted
+{
+    invCand.clear(), invSols.clear();
+    for (int d = 1; d * d <= k; d++)
+        if (k % d == 0)
+        {
+            if (is_prime_slow(d + 1)) invCand.pb(d + 1);
+            if (d != k / d && is_prime_slow(k / d + 1)) invCand.pb(k / d + 1);
+        }
+    sort(all(invCand));
+    dfs_inv(0, k, 1);
+    sort(all(invSols));
+    return invSols;
 }

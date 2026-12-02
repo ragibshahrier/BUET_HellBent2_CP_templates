@@ -1,4 +1,4 @@
-// dp patterns: bounded knapsack, pattern-avoiding strings (KMP automaton), broken profile
+// dp patterns: bounded knapsack, pattern-avoiding strings (KMP automaton), broken profile, SOS over supermasks
 
 // ---------- bounded knapsack: item i has cnt[i] copies, binary bundles 1, 2, 4, ..., rest ----------
 // max value with weight <= W. O(W * sum log cnt)
@@ -63,4 +63,11 @@ int countTilings(int n, int m)
         swap(dp, nd);
     }
     return dp[0];
+}
+
+// ---------- SOS over supermasks: f[mask] = sum of a[sup] over all supermasks sup of mask ----------
+void sosSuper(vi &f, int B)
+{
+    rep(b, 0, B) rep(mask, 0, 1 << B)
+        if (!(mask >> b & 1)) f[mask] += f[mask | (1 << b)];
 }
