@@ -88,3 +88,49 @@ int primitive_root(int p) // p prime, smallest generator
     }
     return 1; // p = 2
 }
+
+// ---- gcd sums / coprime counting ----
+vi pillai; // pillai[n] = sum_{i<=n} gcd(i, n) for all n <= LIM
+void build_pillai(int n) // O(n log n), needs phi_sieve(n)
+{
+    pillai.assign(n + 1, 0);
+    rep(d, 1, n + 1) for (int m = d; m <= n; m += d) pillai[m] += d * phi[m / d];
+}
+template <class F> int sum_f_gcd(int n, F f) // sum_{k=1..n} f(gcd(k, n)) for one n
+{
+    int res = 0;
+    for (int d = 1; d * d <= n; d++)
+        if (n % d == 0)
+        {
+            res += f(d) * phi_single(n / d);
+            if (d != n / d) res += f(n / d) * phi_single(d);
+        }
+    return res;
+}
+
+int count_coprime(int X, int n) // #x in [1, X] with gcd(x, n) = 1
+{
+    vi ps;
+    for (int p = 2; p * p <= n; p++)
+        if (n % p == 0) { ps.pb(p); while (n % p == 0) n /= p; }
+    if (n > 1) ps.pb(n);
+    int k = ps.size(), res = 0;
+    rep(mask, 0, 1LL << k)
+    {
+        int prod = 1, bits = 0;
+        rep(i, 0, k) if (mask >> i & 1) prod *= ps[i], bits++;
+        res += (bits & 1 ? -1 : 1) * (X / prod);
+    }
+    return res;
+}
+int kth_coprime(int k, int n) // k-th positive integer coprime to n
+{
+    int ph = phi_single(n), full = (k - 1) / ph, r = (k - 1) % ph + 1;
+    int lo = 1, hi = n;
+    while (lo < hi)
+    {
+        int mid = (lo + hi) / 2;
+        if (count_coprime(mid, n) >= r) hi = mid; else lo = mid + 1;
+    }
+    return full * n + lo;
+}
