@@ -1,10 +1,5 @@
-#include <bits/stdc++.h>
-using namespace std;
-#define int long long
-#define nl '\n'
-#define rep(i,a,b) for(int i=a;i<b;i++)
-
-//================ Segment Tree ================
+// lazy segment tree: range add, point set, range query (sum + max here). 0-based, inclusive
+// fill a[0..n-1], build(0, 0, n - 1); rangeUpdate(0, 0, n - 1, l, r, v); pointUpdate(0, 0, n - 1, pos, v); query(0, 0, n - 1, l, r)
 // change ONLY: node, identity(), makeLeaf(), merge(), applyNode()
 const int maxN = 200005;
 int a[maxN];
@@ -96,48 +91,4 @@ node query(int idx, int l, int r, int ql, int qr){
     int mid = l+(r-l)/2;
     return merge(query(2*idx+1, l, mid, ql, qr),
                  query(2*idx+2, mid+1, r, ql, qr));
-}
-
-//================ Code starts here ================
-void solve()
-{
-  int n;
-  cin >>n;
-  rep(i,0,n){
-    cin>>a[i];
-  }
-  build(0,0,n-1);
-  int q;
-  cin >>q;
-  while(q--){
-    int type;
-    cin >>type;
-    if(type==1){//add val to [l,r]
-        int l,r,val;
-        cin >>l>>r>>val;
-        l--,r--;//0 based
-        rangeUpdate(0,0,n-1,l,r,val);
-    }
-    else if(type==2){//set a[pos]=val
-        int pos,val;
-        cin >>pos>>val;
-        pos--;
-        pointUpdate(0,0,n-1,pos,val);
-    }
-    else{//sum and max of [l,r]
-        int l,r;
-        cin >>l>>r;
-        l--,r--;
-        node ans = query(0,0,n-1,l,r);
-        cout<<ans.sum<<" "<<ans.mx<<nl;
-    }
-  }
-}
-
-signed main()
-{
-  ios::sync_with_stdio(false);
-  cin.tie(nullptr);
-  solve();
-  return 0;
 }
