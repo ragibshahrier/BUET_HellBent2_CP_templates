@@ -1,6 +1,7 @@
-// paste after base/cp_template.cpp. in main: mobius_sieve(LIM), LIM = largest value looked up in mu / phi / preMu
+// paste after base/cp_template.cpp. in main: mobius_sieve(LIM), LIM = largest value looked up in mu / phi / preMu; sieve() too if using sqf_divisors
 
 // ================ Mobius ================
+// Paste below the "Sieve" section. Uses: int(=ll), vi, vpi, rep, repb, pb, all, umap, spf (only sqf_divisors).
 // mu / phi / preMu are int32_t on purpose: sieving to 1e7 with long long would cost ~240 MB.
 
 vector<int32_t> mu, phi, preMu; // preMu[i] = mu[1] + ... + mu[i]
@@ -23,6 +24,35 @@ void mobius_sieve(int LIM) // linear sieve, O(LIM). call once in main with LIM =
         }
     }
     rep(i, 1, LIM + 1) preMu[i] = preMu[i - 1] + mu[i];
+}
+
+int mobius(int n) // mu of ONE big n (up to ~1e12), O(sqrt n), no sieve needed
+{
+    int res = 1;
+    for (int p = 2; p * p <= n; p++)
+        if (n % p == 0)
+        {
+            n /= p;
+            if (n % p == 0) return 0;
+            res = -res;
+        }
+    if (n > 1) res = -res;
+    return res;
+}
+
+// squarefree divisors of x with their mu: {d, mu(d)}. at most 2^7 = 128 of them for x <= 1e6. needs sieve()
+// use: #elements coprime to x in a multiset = sum over these of mu(d) * cnt[d]
+vpi sqf_divisors(int x)
+{
+    vpi res = {{1, 1}};
+    while (x > 1)
+    {
+        int p = spf[x];
+        while (x % p == 0) x /= p;
+        int s = res.size();
+        rep(i, 0, s) res.pb({res[i].first * p, -res[i].second});
+    }
+    return res;
 }
 
 // cnt[d] = how many a[i] are divisible by d, d = 1..M. O(M log M)
@@ -64,5 +94,22 @@ int coprime_pairs_range(int n, int m)
         r = min(n / (n / l), m / (m / l)); // n/d and m/d stay constant for d in [l, r]
         ans += (int)(preMu[r] - preMu[l - 1]) * (n / l) * (m / l);
     }
+    return ans;
+}
+
+// #squarefree numbers in [1, n]. needs mobius_sieve(>= sqrt n)
+int count_squarefree(int n)
+{
+    int ans = 0;
+    for (int d = 1; d * d <= n; d++) ans += mu[d] * (n / (d * d));
+    return ans;
+}
+
+// sum of gcd(i, j) over ALL ordered pairs 1<=i,j<=n. needs mobius_sieve(n)
+// for i<j only: (sum_gcd_all_pairs(n) - n*(n+1)/2) / 2
+int sum_gcd_all_pairs(int n)
+{
+    int ans = 0;
+    rep(d, 1, n + 1) ans += (int)phi[d] * (n / d) * (n / d);
     return ans;
 }

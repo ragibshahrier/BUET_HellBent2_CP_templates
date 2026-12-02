@@ -43,8 +43,28 @@ struct Lucas                                                             // C(n,
     }
 };
 
+// ---- stars and bars ----
+int starsBars(int n, int k)                                              // x1+..+xk = n, xi >= 0
+{
+    if (n < 0 || k < 0) return 0;
+    if (k == 0) return n == 0;
+    return ncr(n + k - 1, k - 1);
+}
+int starsBarsPos(int n, int k) { return starsBars(n - k, k); }          // xi >= 1
+int starsBarsUpper(int n, int k, int u)                                  // 0 <= xi <= u (inclusion-exclusion)
+{
+    int res = 0;
+    for (int j = 0; j <= k && j * (u + 1) <= n; j++)
+    {
+        int term = ncr(k, j) * starsBars(n - j * (u + 1), k) % MOD;
+        res = (j & 1) ? (res - term + MOD) % MOD : (res + term) % MOD;
+    }
+    return res;
+}
+
 // ---- lattice paths ----
 int paths(int dx, int dy) { return (dx < 0 || dy < 0) ? 0 : ncr(dx + dy, dx); } // right dx, up dy
+int catalan(int n) { return (ncr(2 * n, n) - ncr(2 * n, n + 1) + MOD) % MOD; }
 int dyckFrom(int k, int b)                                               // k steps of +-1 from height b to 0, never below 0
 {                                                                        // = completions of a bracket prefix with balance b
     if (b < 0 || b > k || (k + b) % 2) return 0;

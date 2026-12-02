@@ -38,6 +38,25 @@ int phi_single(int n) // one n up to ~1e12, O(sqrt n)
     return res;
 }
 
+vi phi_segment(int L, int R) // phi(x) for x in [L, R], R up to 1e12, R-L ~ 1e6. needs phi_sieve(>= sqrt R)
+{
+    int len = R - L + 1;
+    vi rem(len), res(len);
+    rep(i, 0, len) rem[i] = res[i] = L + i;
+    for (int p : primes)
+    {
+        if (p * p > R) break;
+        for (int x = (L + p - 1) / p * p; x <= R; x += p)
+        {
+            int i = x - L;
+            res[i] -= res[i] / p;
+            while (rem[i] % p == 0) rem[i] /= p;
+        }
+    }
+    rep(i, 0, len) if (rem[i] > 1) res[i] -= res[i] / rem[i]; // one big prime left
+    return res;
+}
+
 // ---- Euler's theorem (binExp from the base handles m up to 1e18) ----
 int inv_mod_phi(int a, int m) { return binExp(a, phi_single(m) - 1, m); } // needs gcd(a, m) = 1, m any
 
@@ -89,13 +108,16 @@ int primitive_root(int p) // p prime, smallest generator
     return 1; // p = 2
 }
 
-// ---- gcd sums / coprime counting ----
-vi pillai; // pillai[n] = sum_{i<=n} gcd(i, n) for all n <= LIM
-void build_pillai(int n) // O(n log n), needs phi_sieve(n)
+// ---- gcd / lcm sums ----
+vi pillai, lcmG; // pillai[n] = sum_{i<=n} gcd(i, n), lcmG[n] = sum_{d|n} d*phi(d)
+void build_gcd_lcm_sums(int n) // O(n log n), needs phi_sieve(n)
 {
-    pillai.assign(n + 1, 0);
-    rep(d, 1, n + 1) for (int m = d; m <= n; m += d) pillai[m] += d * phi[m / d];
+    pillai.assign(n + 1, 0), lcmG.assign(n + 1, 0);
+    rep(d, 1, n + 1) for (int m = d; m <= n; m += d)
+        pillai[m] += d * phi[m / d], lcmG[m] += d * phi[d];
 }
+int lcm_sum(int n) { return n * (lcmG[n] + 1) / 2; } // sum_{i<=n} lcm(i, n), exact for n <= 1e6
+
 template <class F> int sum_f_gcd(int n, F f) // sum_{k=1..n} f(gcd(k, n)) for one n
 {
     int res = 0;
@@ -108,6 +130,19 @@ template <class F> int sum_f_gcd(int n, F f) // sum_{k=1..n} f(gcd(k, n)) for on
     return res;
 }
 
+int sum_gcd_rect(int n, int m) // sum_{i<=n, j<=m} gcd(i, j), O(sqrt), needs phi_sieve(>= min(n, m))
+{
+    int ans = 0;
+    for (int l = 1, r, lim = min(n, m); l <= lim; l = r + 1)
+    {
+        r = min(n / (n / l), m / (m / l));
+        ans += (Phi[r] - Phi[l - 1]) * (n / l) * (m / l);
+    }
+    return ans;
+}
+int sum_gcd_i_lt_j(int n) { return (sum_gcd_rect(n, n) - n * (n + 1) / 2) / 2; } // sum over i < j
+
+// ---- coprime counting ----
 int count_coprime(int X, int n) // #x in [1, X] with gcd(x, n) = 1
 {
     vi ps;
