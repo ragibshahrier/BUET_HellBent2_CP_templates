@@ -57,6 +57,13 @@ template <class H, class... T> void _d(const H &h, const T &...t) {
 #define debugArr(a, n)
 #endif
 
+
+template <class T> void read(T &x) { cin >> x; }
+template <class A, class B> void read(pair<A, B> &p) { read(p.first), read(p.second); }
+template <class T> void read(vector<T> &a) { for (auto &x : a) read(x); }
+
+
+
 #define fastcin() ios_base::sync_with_stdio(false); cin.tie(NULL);
 #define endl '\n'
 #define nl '\n'
