@@ -1,10 +1,6 @@
-#include<bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
-
-// Input: factorisation of n as {prime, count}, e.g. 360 -> {{2,3},{3,2},{5,1}}
-// From a map<int,int> (like prime_factorisation() returns):  vector<pair<ll,int>> f(mp.begin(), mp.end());
+// trial division O(sqrt n), n <= ~1e12 (bigger: PollardRho). returns {prime, count}
+vector<pair<ll, int>> factorize_trial(ll n) { vector<pair<ll, int>> f; for (ll p = 2; p * p <= n; p++) if (n % p == 0) { int c = 0; while (n % p == 0) n /= p, c++; f.push_back({p, c}); } if (n > 1) f.push_back({n, 1}); return f; }
+// f = {prime, count}
 
 // 1. All divisors of n (UNSORTED). O(number of divisors)
 vector<ll> get_divisors(const vector<pair<ll, int>>& f) {
@@ -30,21 +26,6 @@ void for_each_divisor(const vector<pair<ll, int>>& f, const function<void(ll)>& 
     }
 }
 
-// 3. Same, but also gives the exponent of every prime in the divisor: d = prod f[i].first ^ exps[i]
-void for_each_divisor_with_exponents(const vector<pair<ll, int>>& f, const function<void(ll, vector<int>&)>& cb) {
-    vector<int> exps(f.size(), 0);
-    function<void(int, ll)> go = [&](int i, ll cur) {
-        if (i == (int)f.size()) { cb(cur, exps); return; }
-        for (int e = 0; e <= f[i].second; e++) {
-            exps[i] = e;
-            go(i + 1, cur);
-            cur *= f[i].first;
-        }
-        exps[i] = 0;
-    };
-    go(0, 1);
-}
-
 // 4. Number of divisors = prod (cnt + 1)
 ll count_divisors(const vector<pair<ll, int>>& f) {
     ll res = 1;
@@ -61,22 +42,4 @@ ll sum_divisors(const vector<pair<ll, int>>& f) {
         res *= term;
     }
     return res;
-}
-
-
-int main(){
-    vector<pair<ll, int>> f = {{2, 3}, {3, 2}, {5, 1}};   // 360
-
-    vector<ll> divs = get_divisors(f);
-    sort(divs.begin(), divs.end());
-    for (ll d : divs) cout << d << " ";
-    cout << "\n";
-
-    ll sum = 0;
-    for_each_divisor(f, [&](ll d) { sum += d; });
-    cout << sum << " " << sum_divisors(f) << " " << count_divisors(f) << "\n";   // 1170 1170 24
-
-    for_each_divisor_with_exponents(f, [&](ll d, vector<int>& e) {
-        if (d == 12) cout << "12 = 2^" << e[0] << " * 3^" << e[1] << " * 5^" << e[2] << "\n";
-    });
 }

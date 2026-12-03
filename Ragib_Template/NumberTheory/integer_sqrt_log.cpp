@@ -1,8 +1,3 @@
-#include<bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
-
 // All functions are exact (no floating point error) and overflow safe for n up to 9e18.
 
 // 1. floor(sqrt(n)), n >= 0
@@ -61,12 +56,3 @@ int log_ceil(ll n, ll b) {
 int log2_floor(ll n) { return 63 - __builtin_clzll(n); }
 int log2_ceil(ll n) { return n == 1 ? 0 : 64 - __builtin_clzll(n - 1); }
 bool is_power_of_two(ll n) { return n > 0 && (n & (n - 1)) == 0; }
-
-
-int main(){
-    cout << sqrt_floor(15) << " " << sqrt_ceil(15) << " " << sqrt_floor(16) << " " << sqrt_ceil(16) << "\n";   // 3 4 4 4
-    cout << sqrt_floor(LLONG_MAX) << "\n";                                                                     // 3037000499
-    cout << kth_root_floor(1000, 3) << " " << kth_root_floor(999, 3) << "\n";                                 // 10 9
-    cout << log_floor(1000, 10) << " " << log_ceil(1000, 10) << " " << log_floor(999, 10) << " " << log_ceil(1001, 10) << "\n"; // 3 3 2 4
-    cout << log2_floor(8) << " " << log2_ceil(8) << " " << log2_floor(9) << " " << log2_ceil(9) << "\n";       // 3 3 3 4
-}

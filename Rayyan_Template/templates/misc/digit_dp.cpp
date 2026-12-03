@@ -4,8 +4,7 @@ string digs;
 int S;
 int memo[20][200];
 bool seen[20][200];
-int go(int pos, int sum, bool tight)
-{
+int go(int pos, int sum, bool tight) {
     if (sum > S) return 0;
     if (pos == (int)digs.size()) return sum == S;
     if (!tight && seen[pos][sum]) return memo[pos][sum];

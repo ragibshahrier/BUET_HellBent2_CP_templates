@@ -1,21 +1,7 @@
-#include <bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
 typedef long double ld;
-
-// ===================== PICK THE NUMBER TYPE (change only these 2 lines) =====================
-typedef long long T;   const ld EPS = 0;        // integer input -> everything exact
-// typedef long double T; const ld EPS = 1e-9;  // real input, or you need intersection points
-//
-// * Every comparison goes through sign(), so the SAME code is exact for ll and eps-safe for ld.
-//   Never write a == b / a < b on coordinates yourself -> write sign(a - b) == 0 / sign(a - b) < 0.
-// * Functions marked [D] produce non-integer points -> they need T = long double.
-//   Functions returning ld (distances, angles, areas) work fine with T = long long.
-// * ll overflow: cross/dot are quadratic -> coords up to ~1e9 are ok (<= ~4e18).
-// * EPS: 1e-9 suits coords up to ~1e4..1e5. For huge coords use something like 1e-7.
-// ============================================================================================
-
+typedef long long T;   const ld EPS = 0;        // integer input: exact
+// typedef long double T; const ld EPS = 1e-9;  // real input / need intersection points
+// Compare only via sign(). [D] = produces non-integer points -> needs T=ld. cross/dot ok for |coord|<=1e9.
 const ld PI = acosl(-1);
 
 // -1 if x < 0, 0 if x == 0, +1 if x > 0 (with EPS)
@@ -34,7 +20,6 @@ struct Point {
 };
 istream& operator>>(istream& in, Point& p) { return in >> p.x >> p.y; }
 ostream& operator<<(ostream& out, Point p) { return out << p.x << " " << p.y; }
-
 
 // ======================================= BASICS =======================================
 
@@ -86,7 +71,6 @@ void sort_by_angle(vector<Point>& v, Point c) {
         return norm2(a) < norm2(b);
     });
 }
-
 
 // ================================ LINES & SEGMENTS ================================
 // A line is given by two distinct points (a, b). Segment = [a, b].
@@ -188,7 +172,6 @@ pair<Point, Point> line_from_abc(T a, T b, T c) {
 void line_to_abc(Point p, Point q, T& a, T& b, T& c) {
     a = q.y - p.y, b = p.x - q.x, c = -(a * p.x + b * p.y);
 }
-
 
 // ===================================== POLYGONS =====================================
 // Polygon = vector<Point> in order (cw or ccw), no repeated last point.
@@ -444,7 +427,6 @@ vector<Point> half_plane_intersection(vector<pair<Point, Point>> lines) {
     return res;
 }
 
-
 // ====================================== CIRCLES ======================================
 // A circle is (center c, radius r).
 
@@ -588,26 +570,4 @@ ld circle_polygon_intersection_area(Point c, T r, vector<Point>& poly) {
         sum += tri(p.x, p.y, q.x, q.y);
     }
     return fabsl(sum);
-}
-
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    // example: convex hull + area + point queries
-    int n;
-    cin >> n;
-    vector<Point> pts(n);
-    for (auto& p : pts) cin >> p;
-    vector<Point> hull = convex_hull(pts);
-    cout << "hull size: " << hull.size() << "\n";
-    cout << "twice area: " << polygon_area2(hull) << "\n";
-    int q;
-    cin >> q;
-    while (q--) {
-        Point p;
-        cin >> p;
-        cout << point_in_convex_polygon(hull, p) << "\n";    // 1 in, 0 boundary, -1 out
-    }
 }

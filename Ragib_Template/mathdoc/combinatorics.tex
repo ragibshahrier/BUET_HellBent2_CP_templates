@@ -1,0 +1,75 @@
+{\scriptsize\setlength{\parskip}{0.6pt}
+\providecommand{\Hd}[1]{\par\smallskip\textbf{#1}\par}
+$\binom nk=0$ outside $0\le k\le n$, so $\sum_k$ = over all $k$. $n^{\underline m}=n(n-1)\cdots(n-m+1)$. All mod prime $P$; code: Combinatorics/.
+
+\Hd{Rewriting moves}
+Symmetry $\binom nk=\binom n{n-k}$. Absorption $k\binom nk=n\binom{n-1}{k-1}$; $k^{\underline m}\binom nk=n^{\underline m}\binom{n-m}{k-m}$. Downward $\frac1{k+1}\binom nk=\frac1{n+1}\binom{n+1}{k+1}$.
+Trinomial $\binom nm\binom mk=\binom nk\binom{n-k}{m-k}$. Upper negation $\binom{-n}k=(-1)^k\binom{n+k-1}k$. Pascal $\binom nk=\binom{n-1}k+\binom{n-1}{k-1}$. Ratio $\binom n{k+1}=\binom nk\frac{n-k}{k+1}$.
+Poly weight: $k^m=\sum_j S(m,j)k^{\underline j}$ ($k^2=k^{\underline2}+k$, $k^3=k^{\underline3}+3k^{\underline2}+k$), then absorb.
+
+\Hd{Rows / columns of Pascal}
+$\sum_k\binom nk x^k y^{n-k}=(x+y)^n$; even $k$ = odd $k$ = $2^{n-1}$; $\sum\binom nk2^k=3^n$.
+$\sum_k\binom nk k^{\underline m}=n^{\underline m}2^{n-m}$: $\sum k\binom nk=n2^{n-1}$, $\sum k^2\binom nk=n(n+1)2^{n-2}$, $\sum k^3\binom nk=n^2(n+3)2^{n-3}$, $\sum_k\binom nk k^m=\sum_j S(m,j)n^{\underline j}2^{n-j}$ ($O(m^2)$, any $n$).
+$\sum_k k\binom nk x^k=nx(1+x)^{n-1}$. $\sum\frac1{k+1}\binom nk=\frac{2^{n+1}-1}{n+1}$.
+Hockey stick $\sum_{i=r}^n\binom ir=\binom{n+1}{r+1}$; diagonal $\sum_{i=0}^n\binom{r+i}i=\binom{r+n+1}n$; anti-diagonal $\sum_k\binom{n-k}k=F_{n+1}$.
+Partial row $S(n,k)=\sum_{i\le k}\binom ni$: no closed form; $S(n+1,k)=2S(n,k)-\binom nk$, $S(n,k+1)=S(n,k)+\binom n{k+1}$ $\Rightarrow$ Mo's over queries.
+$\binom nk$ odd $\iff (k\,\&\,n)=k$; \#odd in row $n$ $=2^{\text{popcount}(n)}$.
+
+\Hd{Vandermonde / split a line}
+$\sum_k\binom mk\binom n{p-k}=\binom{m+n}p$; $\sum_k\binom mk\binom n{p+k}=\binom{m+n}{m+p}$; $\sum\binom nk^2=\binom{2n}n$; $\sum_k\binom nk\binom n{k+m}=\binom{2n}{n+m}$.
+Weighted: $\sum k\binom mk\binom n{p-k}=m\binom{m+n-1}{p-1}$; $\sum k\binom nk^2=n\binom{2n-1}{n-1}$. Multi: $\sum_{\sum k_i=p}\prod\binom{n_i}{k_i}=\binom{\sum n_i}p$.
+Split (pivot): $\sum_{k=0}^{l}\binom{l-k}m\binom{q+k}n=\binom{l+q+1}{m+n+1}$, i.e. $\sum_k\binom ka\binom{n-k}b=\binom{n+1}{a+b+1}$.
+Sum of $j$-th smallest over $k$-subsets of $[n]$: $j\binom{n+1}{k+1}$; $E=j\frac{n+1}{k+1}$.
+Expansion move: $\binom{a+b}r=\sum_k\binom ak\binom b{r-k}$ (CF785D: \#RSBS $=\sum_{i:\,s_i=(}\binom{o_i+c_i-1}{o_i}$, $o_i$ = \#'(' in $[0,i]$, $c_i$ = \#')' after $i$).
+Arbitrary $\sum_k f(k)g(p-k)$ = polynomial product (NTT).
+
+\Hd{Alternating, inversion, IE}
+$\sum_k(-1)^k\binom nk P(k)=0$ if $\deg P<n$; $=(-1)^nc\,n!$ if $\deg P=n$ (lead $c$). $\sum_{k\le m}(-1)^k\binom nk=(-1)^m\binom{n-1}m$.
+$\sum_k\frac{(-1)^k}{k+1}\binom nk=\frac1{n+1}$; $\sum_{k\ge1}\frac{(-1)^{k-1}}k\binom nk=H_n$; $\sum_k(-1)^k\binom nk(n-k)^m=n![m=n]$ ($m\le n$).
+Inversion: $f(n)=\sum_k\binom nk g(k)\iff g(n)=\sum_k(-1)^{n-k}\binom nk f(k)$; $f(k)=\sum_{i\ge k}\binom ik g(i)\iff g(k)=\sum_{i\ge k}(-1)^{i-k}\binom ik f(i)$.
+"Exactly $m$ bad" from "force $k$ bad" counts $f(k)$: $\sum_{k\ge m}(-1)^{k-m}\binom km f(k)$. IE: $|\bigcap\bar A_i|=\sum_k(-1)^k\binom nk a_k$.
+Surjections $n\to k$: $k!S(n,k)=\sum_j(-1)^j\binom kj(k-j)^n$. Path colorings using all $k$ colors: $\sum_j(-1)^j\binom kj(k-j)(k-j-1)^{n-1}$.
+
+\Hd{Stars and bars, distributions}
+$x_1..x_k\ge0$, $\sum=n$: $\binom{n+k-1}{k-1}$; $x_i\ge1$: $\binom{n-1}{k-1}$; $x_i\ge a_i$: $\binom{n-\sum a_i+k-1}{k-1}$; $\sum\le n$: $\binom{n+k}k$.
+$0\le x_i\le M$: $\sum_j(-1)^j\binom kj\binom{n-j(M+1)+k-1}{k-1}$; $lo\le x_i\le hi$: shift by $lo$, $M=hi-lo$. Different caps: IE over subsets or prefix-sum DP $O(nk)$.
+Multisets size $n$ of $k$ types = non-decreasing length $n$ in $[1,k]$ = $\binom{n+k-1}n$; strictly increasing $\binom kn$. Word arrangements $\frac{n!}{\prod a_i!}$.
+$k$ of $n$ in a line, no two adjacent $\binom{n-k+1}k$; circle $\frac n{n-k}\binom{n-k}k$; gaps $\ge d$: $\binom{n-(k-1)(d-1)}k$.
+Twelvefold ($n$ balls, $k$ boxes; any / $\le1$ / $\ge1$): lab-lab $k^n$ / $k^{\underline n}$ / $k!S(n,k)$; unl-lab $\binom{n+k-1}n$ / $\binom kn$ / $\binom{n-1}{k-1}$; lab-unl $\sum_{j\le k}S(n,j)$ / $[n\le k]$ / $S(n,k)$; unl-unl $p_{\le k}(n)$ / $[n\le k]$ / $p_k(n)$.
+Fixed relative order of $k$ given elements: $n!/k!$. Round table $(n-1)!$, with flips $(n-1)!/2$.
+
+\Hd{Lattice paths, Catalan family}
+$(0,0)\to(a,b)$: $\binom{a+b}a$. Avoid blocked cells: sort, $dp_i=\text{paths}(0,c_i)-\sum_{j<i}dp_j\,\text{paths}(c_j,c_i)$.
+Never touch $y=x+t$ ($t\ge1$): $\binom{a+b}a-\binom{a+b}{a+t}$ (reflect start). $a\ge b$, never above $y=x$: $\frac{a-b+1}{a+1}\binom{a+b}b$. Strip: alternating reflections.
+$\pm1$ walk length $n$ ending at $h$: $\binom n{(n+h)/2}$. Finish bracket prefix with balance $b$, $L$ chars left: $\binom L{(L+b)/2}-\binom L{(L+b)/2+1}$.
+$C_n=\frac1{n+1}\binom{2n}n=\binom{2n}n-\binom{2n}{n+1}$, $C_{n+1}=\sum C_kC_{n-k}$: brackets, binary trees ($n$ nodes), triangulations of $(n+2)$-gon, non-crossing matchings. $k$ bracket types: $C_nk^n$.
+Ballot (A strictly ahead) $\frac{a-b}{a+b}\binom{a+b}a$. $m$-ary trees $\frac1{(m-1)n+1}\binom{mn}n$. Narayana (Dyck, $k$ peaks) $\frac1n\binom nk\binom n{k-1}$.
+Motzkin $M_n=\sum_k\binom n{2k}C_k$, $M_n=\frac{(2n+1)M_{n-1}+(3n-3)M_{n-2}}{n+2}$. Delannoy $D(m,n)=\sum_k\binom mk\binom nk2^k$. Schr\"oder $\sum_k\binom nk\binom{n+k}k\frac1{k+1}$.
+
+\Hd{Permutations, Stirling, partitions}
+Derangements $D_n=(n-1)(D_{n-1}+D_{n-2})=nD_{n-1}+(-1)^n$ (1,0,1,2,9,44); exactly $m$ fixed: $\binom nmD_{n-m}$.
+Involutions $I_n=I_{n-1}+(n-1)I_{n-2}$. Stirling1 (cycles) $c(n,k)=c(n-1,k-1)+(n-1)c(n-1,k)$. Eulerian (descents) $A(n,k)=(k+1)A(n-1,k)+(n-k)A(n-1,k-1)$.
+Stirling2 $S(n,k)=kS(n-1,k)+S(n-1,k-1)=\frac1{k!}\sum_j(-1)^j\binom kj(k-j)^n$. Bell $B_{n+1}=\sum_k\binom nkB_k$ (1,1,2,5,15,52,203).
+$x^n=\sum_kS(n,k)x^{\underline k}$; $x^{\underline n}=\sum_k(-1)^{n-k}c(n,k)x^k$; Worpitzky $x^n=\sum_kA(n,k)\binom{x+k}n$.
+Partitions: $\le k$ parts = parts $\le k$: knapsack $dp[s]\mathrel{+}=dp[s-part]$, $part\le k$; exactly $k$: $p_k(n)=p_k(n-k)+p_{k-1}(n-1)$; distinct = odd parts (0/1 knapsack, $s$ downward).
+\#perms with $k$ inversions: $dp_i[k]=\sum_{j=0}^{i-1}dp_{i-1}[k-j]$ (prefix sums). $E$[inversions] $=n(n-1)/4$, $E$[cycles] $=E$[records] $=H_n$, $E$[fixed] $=1$.
+
+\Hd{Burnside, trees, graphs}
+Necklaces (rotation) $\frac1n\sum_{d|n}\varphi(n/d)k^d$; with exactly $m$ ones $\frac1n\sum_{d|\gcd(n,m)}\varphi(d)\binom{n/d}{m/d}$.
+Bracelets: (necklaces $\cdot n$ + refl)$/2n$, refl $=nk^{(n+1)/2}$ ($n$ odd), $\frac n2(k^{n/2}+k^{n/2+1})$ (even). Burnside: \#orbits $=\frac1{|G|}\sum_g|\text{Fix}(g)|$.
+Cayley $n^{n-2}$; rooted $n^{n-1}$; forest, $k$ given roots $kn^{n-k-1}$; $K_{a,b}$: $a^{b-1}b^{a-1}$; degrees $d_i$: $\frac{(n-2)!}{\prod(d_i-1)!}$; vertex degree $d$: $\binom{n-2}{d-1}(n-1)^{n-1-d}$.
+Labeled graphs $2^{\binom n2}$; connected $c_n=2^{\binom n2}-\sum_{k<n}\binom{n-1}{k-1}c_k2^{\binom{n-k}2}$.
+
+\Hd{Contribution (sorted $a_1\le\dots\le a_n$)}
+$\sum_S\max=\sum a_i2^{i-1}$, $\sum_S\min=\sum a_i2^{n-i}$, $\sum_{|S|=k}\max=\sum a_i\binom{i-1}{k-1}$, min: $\binom{n-i}{k-1}$. $\sum_S(\max-\min)=\sum a_i(2^{i-1}-2^{n-i})$.
+$\sum_S\sum_{x\in S}x=2^{n-1}\sum a_i$; $|S|=k$: $\binom{n-1}{k-1}\sum a_i$. Subarray sums $\sum a_i\,i(n-i+1)$. $\sum_{i<j}(a_j-a_i)=\sum a_i(2i-n-1)$.
+
+\Hd{GF dictionary, filters, probability}
+$[x^k]$: $(1-x)^{-n}\to\binom{n+k-1}k$; $\frac{x^a}{(1-x)^{b+1}}\to\binom{k-a+b}b$; $\frac1{\sqrt{1-4x}}\to\binom{2k}k$; $\frac{1-\sqrt{1-4x}}{2x}\to C_k$; $\frac{1-x^{c+1}}{1-x}$ caps a variable; $\frac1{1-x}$ = prefix sum.
+EGF: $\frac{(e^x-1)^m}{m!}\to S(k,m)$, $e^{e^x-1}\to B_k$, $\frac{e^{-x}}{1-x}\to D_k$. Labeled pieces multiply EGFs: $c_n=\sum\binom nk a_kb_{n-k}$. $[x^ny^m]\frac1{1-x-y}=\binom{n+m}n$.
+Lagrange inversion $A=x\phi(A)$: $[x^n]A^k=\frac kn[u^{n-k}]\phi(u)^n$.
+Roots of unity: $\sum_{k\equiv r\,(m)}a_k=\frac1m\sum_j\omega^{-jr}f(\omega^j)$, $\omega=g^{(P-1)/m}$ needs $m\,|\,P-1$ ($998244353-1=2^{23}\cdot7\cdot17$, $g=3$); else work in $\mathbb F_P[x]/(x^m-1)$.
+Convolutions: $\sum\binom{2k}k\binom{2n-2k}{n-k}=4^n$, $\sum\binom nkF_k=F_{2n}$. Abel/Dixon rare; no closed form $\Rightarrow$ P-recursive: guess recurrence (Berlekamp--Massey / Gauss).
+Linearity of $E$ with indicators. Coupon $nH_n$. $E[X]=\sum_{t\ge1}P(X\ge t)$. Hypergeometric $P(j)=\binom Kj\binom{N-K}{k-j}/\binom Nk$.
+Workflow: brute force sums $\to$ swap order $\to$ absorb $\to$ match indices (lower sum const: Vandermonde; split: hockey) $\to$ alternating? check degree $\to$ GF $\to$ OEIS/brute $n\le8$. Always verify on small $n$ ($n=0$, $k>n$).
+\par}

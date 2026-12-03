@@ -1,0 +1,4 @@
+Manacher / Aho-Corasick / min rotation (Booth) / Z / KMP base: Rayyan strings. #palindromic substrings = sum d1 + sum d2. Aho: all occurrences of every pattern = follow dict links from each state.
+Longest palindromic substring with hashing: binary search separately on odd and even lengths (monotone within parity), check len by comparing forward hash of s[i..j] with hash of reversed string at [n-1-j, n-1-i]. O(n log n).
+Lexicographically smallest rearrangement with no two equal adjacent (CSES 1743): -1 if max count > (n+1)/2. Greedy per position: smallest c != prev with cnt[c] > 0 such that after taking it, cnt[c]-1 <= rem/2... precisely: (cnt[c]-1) <= (rem+1)/2 and max other count <= (rem+1)/2 where rem = remaining length; also if some letter has count exactly (rem+1)/2 with rem odd it must be placed now.
+All distinct permutations: sort, do { ... } while (next_permutation(all(s))).

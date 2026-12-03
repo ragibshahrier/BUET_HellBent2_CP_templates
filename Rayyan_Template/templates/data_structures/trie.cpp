@@ -1,8 +1,7 @@
 // trie on lowercase strings, arrays instead of pointers (fast, no leaks). node 0 = root (empty string).
 // Trie t; t.insert(s); t.erase(s) (multiset); t.count(s); t.prefixCount(p); t.find(p) = node or -1
 // pass[v] = words in v's subtree, ends[v] = words ending exactly at v
-struct Trie
-{
+struct Trie {
     static const int A = 26;
     vector<array<int, A>> nx;
     vi pass, ends;
@@ -12,8 +11,7 @@ struct Trie
     {
         int v = 0;
         pass[v] += d;
-        for (char c : s)
-        {
+        for (char c : s) {
             int x = c - 'a';
             if (nx[v][x] < 0) { int u = newNode(); nx[v][x] = u; }
             v = nx[v][x], pass[v] += d;

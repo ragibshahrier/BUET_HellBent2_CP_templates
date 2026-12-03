@@ -1,0 +1,60 @@
+{\scriptsize\setlength{\parskip}{0.6pt}
+\providecommand{\Hd}[1]{\par\smallskip\textbf{#1}\par}
+$n=\prod p_i^{e_i}$, $\omega$ = \#distinct primes, $\Omega$ = with multiplicity, $[P]$ Iverson, $F(n)=\sum_{i\le n}f(i)$, $(f*g)(n)=\sum_{d|n}f(d)g(n/d)$. Code: NumberTheory/.
+
+\Hd{From the factorization}
+$d(n)=\prod(e_i+1)$, $\sigma(n)=\prod\frac{p_i^{e_i+1}-1}{p_i-1}$, $\varphi(n)=n\prod(1-\frac1{p_i})$, $\prod_{d|n}d=n^{d(n)/2}$, squarefree divisors $2^{\omega}$, \#$(a,b)$ with $\text{lcm}=n$: $\prod(2e_i+1)$; with $\gcd=g,\text{lcm}=l$: $2^{\omega(l/g)}$.
+$d(n)$ odd $\iff$ square; $\sigma(n)$ odd $\iff$ square or twice square. $n=st^2$, $s$ squarefree: $ab$ square $\iff$ same $s$. $\lceil a/b\rceil=\lfloor(a+b-1)/b\rfloor$.
+$\gcd(F_m,F_n)=F_{\gcd}$, $\gcd(a^m-1,a^n-1)=a^{\gcd(m,n)}-1$. \#$\omega$ for all $k<M$: for primes $i$, $w[j{+}{=}i]$++ (uint8).
+
+\Hd{Totient $\varphi$}
+$\varphi(p^k)=p^{k-1}(p-1)$; $\varphi(mn)=\varphi(m)\varphi(n)\frac g{\varphi(g)}$, $g=\gcd$; $\varphi(n^k)=n^{k-1}\varphi(n)$; $m|n\Rightarrow\varphi(m)|\varphi(n)$; $\varphi(n)$ even ($n\ge3$); $\varphi(2n)=\varphi(n)$ ($n$ odd) else $2\varphi(n)$.
+$\sum_{d|n}\varphi(d)=n$; \#$\{k\le n:\gcd(k,n)=d\}=\varphi(n/d)$ $\Rightarrow\sum_{k\le n}f(\gcd(k,n))=\sum_{d|n}f(d)\varphi(n/d)$. $\sum_{k\le n,\,\gcd=1}k=\frac{n\varphi(n)}2$ ($n\ge2$; 1 at $n=1$).
+\#$(x,y)$, $x+y=n$, coprime: $\varphi(n)$. $n/\varphi(n)<6.2$ ($\le10^9$), $<7.3$ ($\le10^{18}$). Composite: $n-\varphi(n)\ge\sqrt n$. $\sum_{d\le n}\varphi(d)\lfloor n/d\rfloor=\frac{n(n+1)}2$. $\Phi(n)\approx0.304n^2$.
+Chain $n\to\varphi(n)\to\cdots\to1$ in $O(\log n)$ steps. Inverse $\varphi(n)=k$: DFS over primes $p$ with $(p-1)|k$, $p$ ascending, take $p^e$ (gcd\_counting.cpp).
+
+\Hd{Multiplicative catalog ($f(p^k)$)}
+$\mu$: $1,-1,0,\dots$; $\varphi$: $p^k-p^{k-1}$; $d$: $k+1$; $\sigma_j$: $\frac{p^{j(k+1)}-1}{p^j-1}$; $J_k$ (Jordan, $k$-tuples coprime to $n$): $n^k\prod(1-p^{-k})$; $\psi$: $p^k+p^{k-1}$; $\mu^2$: $[k\le1]$; $\lambda$: $(-1)^k$; rad: $p$.
+Generic linear sieve: keep $pk[i]$ = full power of smallest prime; $f(i)=f(i/pk)f(pk)$. Divisor-sum $f$: loop $d$, multiples $m$: $g[m]\mathrel{+}=f[d]h[m/d]$, $O(N\log N)$.
+
+\Hd{Dirichlet identities}
+$\mu*1=\varepsilon$, $\varphi*1=\text{Id}$, $\mu*\text{Id}=\varphi$, $1*1=d$, $\text{Id}*1=\sigma$, $\mu*d=1$, $\mu*\sigma=\text{Id}$, $\varphi*d=\sigma$, $\varphi*\sigma=\text{Id}\cdot d$, $\text{Id}_k*\mu=J_k$, $1*\mu^2=2^\omega$, $1*\lambda=[\square]$, $\lambda*\mu^2=\varepsilon$, $1*2^\omega=d(n^2)$.
+$\sum_{d|n}\mu(d)d=\prod_{p|n}(1-p)$; $\sum_{d|n}\frac{\mu(d)}d=\frac{\varphi(n)}n$; $\sum_{d|n}\frac{\mu^2(d)}{\varphi(d)}=\frac n{\varphi(n)}$; $d(ij)=\sum_{x|i}\sum_{y|j}[\gcd(x,y)=1]$; $\mu^2(n)=\sum_{d^2|n}\mu(d)$.
+Check/derive $f*g=h$ only at $p^k$: $\sum_{j=0}^kf(p^j)g(p^{k-j})$. Inverse: $f^{-1}(p^k)=-\sum_{j\ge1}f(p^j)f^{-1}(p^{k-j})$. Pull-out ($h$ completely mult.): $h(f*g)=(hf)*(hg)$.
+
+\Hd{The four moves + inversion}
+1. Expand a value: $n=\sum_{d|n}\varphi(d)$, $n^k=\sum_{d|n}J_k(d)$. 2. Expand a condition: $[n=1]=\sum_{d|n}\mu(d)$, $[\square]=\sum_{d|n}\lambda(d)$. 3. Swap: \#$\{i\le n:d|i\}=\lfloor n/d\rfloor$, $\lfloor\lfloor n/a\rfloor/b\rfloor=\lfloor n/ab\rfloor$. 4. Collect $T=de$: $h=w*\mu$, sieve $h$, prefix sums.
+$g(n)=\sum_{d|n}f(d)\iff f(n)=\sum_{d|n}\mu(d)g(n/d)$; $g(n)=\sum_{n|m}f(m)\iff f(n)=\sum_{n|m}\mu(m/n)g(m)$.
+"gcd exactly $d$": compute "divisible by $d$" for all $d$, then for $d$ desc: $c[d]\mathrel{-}=c[kd]$ ($k\ge2$). Fast $f*1$: for $p$, $i$ up: $f[ip]\mathrel{+}=f[i]$; $f*\mu$: $i$ down, $-=$; multiples: $f[i]\mathrel{+}=f[ip]$, $i$ down.
+\#$\le X$ coprime to $n$: $\sum_{d|\text{rad}(n)}\mu(d)\lfloor X/d\rfloor$ ($\le15$ primes); sum of them: $d\cdot\frac{q(q+1)}2$, $q=\lfloor X/d\rfloor$; $k$-th coprime: binary search.
+
+\Hd{Floor blocks, prefix sums at huge $n$}
+$\lfloor n/i\rfloor$ constant on $[l,\,n/(n/l)]$; two numbers: $r=\min(n/(n/l),m/(m/l))$. $n\bmod i=n-i\lfloor n/i\rfloor$. Ceil: $\lceil n/i\rceil=\lfloor(n-1)/i\rfloor+1$.
+Hyperbola $s=\lfloor\sqrt n\rfloor$: $\sum_{i\le n}(f*g)(i)=\sum_{a\le s}f(a)G(n/a)+\sum_{b\le s}g(b)F(n/b)-F(s)G(s)$. $\sum_{i\le n}d(i)=2\sum_{i\le s}\lfloor n/i\rfloor-s^2$, $\sum\sigma(i)=\sum i\lfloor n/i\rfloor$.
+Squarefree $\le n$: $\sum_{d\le\sqrt n}\mu(d)\lfloor n/d^2\rfloor$ ($k$-free: $d^k$). $\sum_{i\le n}2^{\omega(i)}=\sum_d\mu^2(d)\lfloor n/d\rfloor$. floor\_sum $\sum_{i<n}\lfloor(ai+b)/m\rfloor$ in $O(\log)$.
+Du sieve ($n\le10^{10}$, $O(n^{2/3})$, sieve below $n^{2/3}$, memo): $F(n)=H(n)-\sum_{d\ge2}g(d)F(n/d)$ with $h=f*g$. $\varphi$: $g=1,H=\frac{n(n+1)}2$; $\mu$: $g=1,H=1$; $i\varphi(i)$: $g=\text{Id},H=\sum i^2$; $i\mu(i)$: $g=\text{Id},H=1$; $J_k$: $g=1,H=\sum i^k$; $\lambda$: $g=1,H=\lfloor\sqrt n\rfloor$.
+Powerful-number trick: $f=g*h$ with $f(p)=g(p)$ $\Rightarrow$ $h$ lives on powerful $k$ ($O(\sqrt n)$ of them): $F(n)=\sum h(k)G(n/k)$. Prime sums at $10^{11}$: Min\_25.
+
+\Hd{gcd / lcm sums ($L=\min(n,m)$, $S(x)=\frac{x(x+1)}2$)}
+$\sum_{i\le n,j\le m}\gcd=\sum_{d\le L}\varphi(d)\lfloor\frac nd\rfloor\lfloor\frac md\rfloor$; coprime pairs $\sum\mu(d)\lfloor\frac nd\rfloor\lfloor\frac md\rfloor$ ($=2\Phi(n)-1$ if $n=m$); $\gcd=k$: use $n/k,m/k$; $\gcd$ prime: $h(T)=\sum_{p|T}\mu(T/p)$.
+Pillai $\sum_{i\le n}\gcd(i,n)=\sum_{d|n}d\varphi(n/d)$. $\sum_{i\le n}\text{lcm}(i,n)=\frac n2(1+\sum_{d|n}d\varphi(d))$. $\sum\text{lcm}(i,j)=\sum_TT(\sum_{d|T}d\mu(d))S(\frac nT)S(\frac mT)$. $\sum_{i,j}d(ij)=\sum_g\mu(g)D(\frac ng)D(\frac mg)$, $D(x)=\sum_k\lfloor x/k\rfloor$.
+$r$-tuples in $[1,M]$ with gcd 1: $\sum_d\mu(d)\lfloor M/d\rfloor^r$. $\sum_{i<j\le n}\gcd=\sum_d\varphi(d)\binom{\lfloor n/d\rfloor}2$. Visible lattice points $[1,n]^2$: $2\Phi(n)-1$; Farey length $1+\Phi(n)$.
+Array ($c(d)$ = \#$a_i$ divisible by $d$): $\sum_{i,j}w(\gcd(a_i,a_j))=\sum_d(w*\mu)(d)c(d)^2$ ($w=\text{Id}\Rightarrow\varphi$); coprime pairs $i<j$: $\sum\mu(d)\binom{c(d)}2$; subsets with gcd 1: $\sum\mu(d)(2^{c(d)}-1)$. Range gcd: sparse table; distinct gcds of subarrays ending at $i$: $O(\log V)$.
+
+\Hd{Modular arithmetic}
+Fermat $a^{p-1}\equiv1$; Euler $a^{\varphi(m)}\equiv1$ ($\gcd=1$); extended: $a^e\equiv a^{(e\bmod\varphi(m))+\varphi(m)}$ for $e\ge\log_2m$, any $a$ (towers: recurse $m\to\varphi(m)$, power\_tower.cpp).
+$ax\equiv b\ (m)$: solvable iff $g=\gcd(a,m)|b$, $g$ solutions, step $m/g$. CRT: solvable iff $\gcd(m_1,m_2)|r_2-r_1$, unique mod lcm. Count $x\in[0,m)$ with $ax\equiv b$: $g$ or 0.
+All inverses: $inv[i]=-(P/i)\,inv[P\bmod i]$. Batch inverse: prefix products, invert once. $2^{-1}=(P+1)/2$. $\sum_{i<n}a^i=\frac{a^n-1}{a-1}$, else $S(2k)=S(k)(1+a^k)$.
+Wilson $(p-1)!\equiv-1$. Legendre $v_p(n!)=\sum\lfloor n/p^k\rfloor=\frac{n-s_p(n)}{p-1}$. Kummer $v_p\binom nr$ = \#carries of $r+(n-r)$ base $p$. Lucas $\binom nr\equiv\prod\binom{n_i}{r_i}$. $\binom{p-1}k\equiv(-1)^k$.
+Order $\text{ord}_m(a)|\varphi(m)$: start $d=\varphi(m)$, for primes $q|d$ while $a^{d/q}\equiv1$: $d/=q$. Primitive root exists iff $m\in\{1,2,4,p^k,2p^k\}$; $g$ ok iff $g^{\varphi/q}\ne1\ \forall q$. $x^k\equiv a\ (p)$ solvable iff $a^{(p-1)/\gcd(k,p-1)}\equiv1$, $\gcd(k,p-1)$ roots.
+QR: $(\frac ap)\equiv a^{(p-1)/2}$; $-1$ QR iff $p\equiv1\ (4)$; 2 QR iff $p\equiv\pm1\ (8)$; $(\frac pq)(\frac qp)=(-1)^{\frac{p-1}2\frac{q-1}2}$. $x^2\equiv1\ (p^k)$: 2 roots ($p$ odd), 4 mod $2^k$ ($k\ge3$).
+LTE ($p\nmid a,b$): odd $p|a-b$: $v_p(a^n-b^n)=v_p(a-b)+v_p(n)$; $p|a+b$, $n$ odd: $v_p(a^n+b^n)=v_p(a+b)+v_p(n)$; $p=2$, $n$ even: $v_2(a-b)+v_2(a+b)+v_2(n)-1$.
+Miller--Rabin bases $\{2,\dots,37\}$ exact $<2^{64}$; Pollard $O(n^{1/4})$; BSGS discrete log $O(\sqrt m)$ (discrete\_log.cpp); Hensel lifts roots if $f'(r)\not\equiv0$.
+
+\Hd{Diophantine, misc}
+$ax+by=c$: solvable iff $g|c$; $x=x_0+t\frac bg$, $y=y_0-t\frac ag$; count $x,y\ge0$ by bounding $t$. Frobenius ($\gcd(a,b)=1$): largest non-representable $ab-a-b$, \#non-repr $\frac{(a-1)(b-1)}2$.
+$2\times2$ system: Cramer $\det=a_1b_2-a_2b_1$, $x=\frac{n_1b_2-n_2b_1}{\det}$, $y=\frac{a_1n_2-a_2n_1}{\det}$ ($\det=0$: none or infinite). $\frac1x+\frac1y=\frac1n$: $d(n^2)$ solutions. Consecutive-sum representations of $n$: \#odd divisors.
+$x^2+y^2=n$: $4\sum_{d|n,\,d\text{ odd}}(-1)^{(d-1)/2}$, needs even exponent on primes $\equiv3\ (4)$. Primitive triples $(m^2-k^2,2mk,m^2+k^2)$, $\gcd(m,k)=1$, $m-k$ odd. $i\mapsto i+k\bmod n$: $\gcd(n,k)$ cycles of length $n/\gcd$.
+Sizes: $\pi(10^6)=78498$, $\pi(10^7)=664579$; max $d(n)$: 240 ($10^6$), 1344 ($10^9$), 6720 ($10^{12}$), 103680 ($10^{18}$); $\omega\le9$ ($10^9$), $\le15$ ($10^{18}$); prime gaps $<1500$ below $10^{18}$; $\sum_{i\le n}d(i)\approx n\ln n$.
+Traps: \texttt{i*p} overflow in sieves; $n(n+1)/2$ at $10^{10}$ needs \_\_int128 or mod; $1\%m$ when $m=1$; negative \%; $\mu$ prefix negative; divide by $n$ in Burnside needs $\gcd(n,P)=1$; always test $n=1$.
+\par}

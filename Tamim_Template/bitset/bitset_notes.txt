@@ -1,0 +1,7 @@
+bitset<N> b: set(), set(i), set(i,v), reset(i), flip(i), test(i), all(), any(), none(), count(), to_string(), to_ullong(); &, |, ^, ~, <<, >>. Subset: (p&q)==p. Disjoint: (p&q).none().
+Iterate set bits: for (i = b._Find_first(); i < N; i = b._Find_next(i)).
+Subset sum (all reachable sums), O(n * S / 64): dp[0]=1; for x: dp |= dp << x.
+Reachable set after exactly k steps (Codechef SHAIKHGN, n<=500): precompute pw[b] = A^(2^b) with boolean bitset matmul (c[i] |= b[j] if a[i][j]); per query take cur = {x}, for each set bit b of k: nxt = OR of pw[b][v] over v in cur.
+```
+Mat mul(const Mat &a, const Mat &b) { Mat c(n); for (i) for (j) if (a[i][j]) c[i] |= b[j]; return c; }
+```

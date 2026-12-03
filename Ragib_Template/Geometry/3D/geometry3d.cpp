@@ -1,21 +1,8 @@
-#include <bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
 typedef long double ld;
 
-// ===================== PICK THE NUMBER TYPE (change only these 2 lines) =====================
-typedef long long T;   const ld EPS = 0;        // integer input -> everything exact
-// typedef long double T; const ld EPS = 1e-9;  // real input, or you need intersection points
-//
-// * Every comparison goes through sign(), so the SAME code is exact for ll and eps-safe for ld.
-//   Never write a == b / a < b on coordinates yourself -> write sign(a - b) == 0 / sign(a - b) < 0.
-// * Functions marked [D] produce non-integer points -> they need T = long double.
-//   Functions returning ld (distances, angles, areas, volumes) work fine with T = long long.
-// * ll overflow: triple product / orient3 is CUBIC -> with ll keep coords up to ~1e6.
-//   cross / dot are quadratic -> coords up to ~1e9 are ok for those alone.
-// ============================================================================================
-
+typedef long long T;   const ld EPS = 0;        // integer input: exact
+// typedef long double T; const ld EPS = 1e-9;  // real input / need intersection points
+// Compare only via sign(). [D] needs T=ld. With ll: triple/orient3 cubic -> coords <= ~1e6.
 const ld PI = acosl(-1);
 
 // -1 if x < 0, 0 if x == 0, +1 if x > 0 (with EPS)
@@ -38,7 +25,6 @@ struct Point3 {
 };
 istream& operator>>(istream& in, Point3& p) { return in >> p.x >> p.y >> p.z; }
 ostream& operator<<(ostream& out, Point3 p) { return out << p.x << " " << p.y << " " << p.z; }
-
 
 // ======================================= BASICS =======================================
 
@@ -73,7 +59,6 @@ Point3 rotate_around_axis(Point3 p, Point3 axis, ld ang) {
     Point3 k = unit(axis);
     return p * cosl(ang) + cross(k, p) * sinl(ang) + k * (dot(k, p) * (1 - cosl(ang)));
 }
-
 
 // ================================ LINES & SEGMENTS ================================
 // A line is given by two distinct points (a, b). Segment = [a, b].
@@ -159,7 +144,6 @@ ld dist_segment_segment(Point3 p1, Point3 q1, Point3 p2, Point3 q2) {
     return sqrtl(x * x + y * y + z * z);
 }
 
-
 // ====================================== PLANES ======================================
 // Plane: dot(n, X) = d   (n = normal, not necessarily unit)
 
@@ -203,7 +187,6 @@ ld angle_between_planes(Plane p1, Plane p2) {                  // in [0, pi/2]
     ld a = angle_between(p1.n, p2.n);
     return min(a, PI - a);
 }
-
 
 // ================================ TRIANGLES & SOLIDS ================================
 
@@ -299,7 +282,6 @@ vector<Face> convex_hull_3d(vector<Point3>& p) {
     return res;
 }
 
-
 // ====================================== SPHERES ======================================
 
 // 1 = strictly inside, 0 = on sphere, -1 = outside. exact for integers
@@ -328,21 +310,4 @@ ld great_circle_distance(ld r, ld lat1, ld lon1, ld lat2, ld lon2) {
     ld h = sinl((lat2 - lat1) / 2) * sinl((lat2 - lat1) / 2) +
            cosl(lat1) * cosl(lat2) * sinl((lon2 - lon1) / 2) * sinl((lon2 - lon1) / 2);
     return 2 * r * asinl(min((ld)1, sqrtl(h)));
-}
-
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    // example: volume and surface area of the convex hull
-    int n;
-    cin >> n;
-    vector<Point3> p(n);
-    for (auto& x : p) cin >> x;
-    vector<Face> hull = convex_hull_3d(p);
-    cout << fixed << setprecision(6);
-    cout << "faces: " << hull.size() << "\n";
-    cout << "volume: " << polyhedron_volume(p, hull) << "\n";
-    cout << "surface: " << polyhedron_surface_area(p, hull) << "\n";
 }

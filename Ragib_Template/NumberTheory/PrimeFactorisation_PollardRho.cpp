@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-
-using namespace std;
-
-
 typedef long long LL;
 typedef unsigned long long ULL;
 
@@ -61,9 +56,4 @@ namespace Rho {
         L.insert(L.end(), R.begin(), R.end());
         return L;
     }
-}
-
-int main(){
-    cout << Rho::FindFactor(100) << endl;
-
 }

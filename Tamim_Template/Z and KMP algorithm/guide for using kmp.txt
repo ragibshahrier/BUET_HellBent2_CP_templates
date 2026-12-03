@@ -1,3 +1,0 @@
-build the lps array first
-then build the kmp automation 
-use it!!

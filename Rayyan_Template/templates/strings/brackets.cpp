@@ -1,25 +1,20 @@
 // bracket sequences. balanced(s): every prefix has #'(' >= #')' and the totals are equal
 // matchPairs(s): mt[i] = index of the bracket matched with i, or -1. works for ()[]{} mixed
-bool balanced(const string &s)
-{
+bool balanced(const string &s) {
     int bal = 0;
-    for (char c : s)
-    {
+    for (char c : s) {
         bal += c == '(' ? 1 : -1;
         if (bal < 0) return false;
     }
     return bal == 0;
 }
-vi matchPairs(const string &s)
-{
+vi matchPairs(const string &s) {
     int n = s.size();
     vi mt(n, -1), st;
     string open = "([{", close = ")]}";
-    rep(i, 0, n)
-    {
+    rep(i, 0, n) {
         if (open.find(s[i]) != string::npos) st.pb(i);
-        else if (close.find(s[i]) != string::npos)
-        {
+        else if (close.find(s[i]) != string::npos) {
             if (!st.empty() && open.find(s[st.back()]) == close.find(s[i])) mt[i] = st.back(), mt[st.back()] = i, st.pop_back();
             else st.clear(); // a wrong closer breaks everything before it
         }

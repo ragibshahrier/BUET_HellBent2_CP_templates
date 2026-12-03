@@ -1,11 +1,9 @@
 // dsu with union by size + path compression. DSU d(n); d.find(x); d.unite(a, b); d.size(x); d.comps
-struct DSU
-{
+struct DSU {
     vi p, sz;
     int comps;
     DSU(int n) : p(n), sz(n, 1), comps(n) { iota(all(p), 0); }
-    int find(int x)
-    {
+    int find(int x) {
         while (x != p[x]) x = p[x] = p[p[x]];
         return x;
     }

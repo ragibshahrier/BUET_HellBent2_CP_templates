@@ -1,8 +1,7 @@
-// pattern matching with wildcards '?' (in text and/or pattern) using fft (needs math/fft.cpp: convolve)
+// pattern matching with wildcards '?' (in text and/or pattern) using fft (needs Ragib Polynomial/fft.cpp: convolve)
 // position i matches iff sum over j of p_j t_{i+j} (p_j - t_{i+j})^2 = 0, with '?' = 0 and letters = 1..26
 // = sum p^3 t - 2 p^2 t^2 + p t^3 -> three convolutions. returns all i where pat matches text at i
-vi wildcardMatch(const string &text, const string &pat)
-{
+vi wildcardMatch(const string &text, const string &pat) {
     int n = text.size(), m = pat.size();
     if (m > n) return {};
     auto v = [](char c) { return c == '?' ? 0LL : (int)(c - 'a' + 1); };

@@ -7,29 +7,24 @@ void preCompute(int n) // do not forget to call it !!
 {
     pow1.resize(n + 1), pow2.resize(n + 1);
     pow1[0] = pow2[0] = 1;
-    rep(i, 1, n + 1)
-    {
+    rep(i, 1, n + 1) {
         pow1[i] = pow1[i - 1] * p1 % MOD1;
         pow2[i] = pow2[i - 1] * p2 % MOD2;
     }
 }
-struct Hash
-{
+struct Hash {
     vi hash1, hash2;
     Hash() {}
-    Hash(const string &s)
-    {
+    Hash(const string &s) {
         int n = s.size();
         hash1.assign(n + 1, 0), hash2.assign(n + 1, 0);
-        rep(i, 0, n)
-        {
+        rep(i, 0, n) {
             int c = (unsigned char)s[i];
             hash1[i + 1] = (hash1[i] * p1 + c) % MOD1;
             hash2[i + 1] = (hash2[i] * p2 + c) % MOD2;
         }
     }
-    pi getHash(int l, int r)
-    {
+    pi getHash(int l, int r) {
         if (l > r) return {0, 0};
         int len = r - l + 1;
         int h1 = (hash1[r + 1] - hash1[l] * pow1[len] % MOD1 + MOD1) % MOD1;

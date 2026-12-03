@@ -1,0 +1,7 @@
+Bipartite matching: S->left (1), left->right (1), right->T (1); matched pairs = left->right edges with flow 1. Min vertex cover = max matching (Konig); max independent set = n - matching.
+Min cut edges (CSES Police Chase): undirected unit edges both ways, after maxflow BFS from S on residual cap > 0; print original edges (u,v) with reach[u] && !reach[v].
+Edge-disjoint paths (CSES Distinct Routes): unit caps, maxflow, then repeatedly walk from S following edges with flow > 0 (decrement flow) to print each path.
+Dilworth (max antichain in DAG = min chain cover): transitive closure (bitset, Floyd), bipartite i -> j+n if i reaches j, antichain = n - maxflow. Min path cover (vertex-disjoint, no closure) = n - matching on the original edges.
+Project selection: profit p>0: S->v cap p; cost c: v->T cap c; "A needs B": A->B cap INF. Max profit = sum of positive profits - maxflow. Chosen projects = reachable from S in residual.
+Planar grid min cut (block all right/down paths from (1,1) to (n,m), cost on roads): build the dual graph (faces), super source = top+right boundary, super sink = bottom+left boundary, each road connects the two faces it separates with weight = cost; answer = Dijkstra shortest path S->T. Same trick for min cut in any planar s-t graph.
+Min cost max flow: Rayyan graph/min_cost_flow.

@@ -1,20 +1,5 @@
-#include<bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
-
-// ============================== NTT (polynomial multiplication) ==============================
-// multiply(a, b, mod)  -> a * b with coefficients mod `mod`. ANY mod works:
-//      * NTT-friendly prime (998244353, 167772161, 469762049, 754974721, ...) -> 1 direct NTT
-//      * anything else (1e9+7, composite, ...) -> 3 NTTs + CRT (about 3x slower)
-// multiply_exact(a, b) -> exact coefficients (no mod). inputs may be negative.
-//      every result coefficient must fit in ll.
-// Complexity O((n + m) log(n + m)). Sizes up to ~1e6 are fine.
-//
-// NTT-friendly prime = c * 2^k + 1 with 2^k >= result size:
-//   998244353 = 119 * 2^23 + 1,  167772161 = 5 * 2^25 + 1,  469762049 = 7 * 2^26 + 1,  754974721 = 45 * 2^24 + 1
-// =============================================================================================
-
+// multiply(a,b,mod): ANY mod (NTT prime -> 1 NTT, else 3 primes + Garner). multiply_exact: no mod, coefs fit ll.
+// NTT primes c*2^k+1: 998244353 (2^23), 167772161 (2^25), 469762049 (2^26), 754974721 (2^24)
 ll power(ll a, ll b, ll mod) {
     ll res = 1;
     a %= mod;
@@ -26,13 +11,7 @@ ll power(ll a, ll b, ll mod) {
     }
     return res;
 }
-
-bool is_prime(ll n) {
-    if (n < 2) return false;
-    for (ll i = 2; i * i <= n; i++) if (n % i == 0) return false;
-    return true;
-}
-
+bool is_prime(ll n) { if (n < 2) return 0; for (ll i = 2; i * i <= n; i++) if (n % i == 0) return 0; return 1; }
 // smallest primitive root of a prime mod (cached)
 ll primitive_root(ll mod) {
     static map<ll, ll> cache;
@@ -50,7 +29,6 @@ ll primitive_root(ll mod) {
         if (ok) return cache[mod] = g;
     }
 }
-
 // can we do a direct NTT of length `len` (power of 2) under this mod?
 bool is_ntt_friendly(ll mod, ll len) {
     static map<ll, bool> prime_cache;
@@ -58,7 +36,6 @@ bool is_ntt_friendly(ll mod, ll len) {
     if (!prime_cache.count(mod)) prime_cache[mod] = is_prime(mod);
     return prime_cache[mod];
 }
-
 // in-place NTT. a.size() must be a power of 2 and is_ntt_friendly(mod, a.size())
 void ntt(vector<ll>& a, bool invert, ll mod) {
     int n = a.size();
@@ -88,7 +65,6 @@ void ntt(vector<ll>& a, bool invert, ll mod) {
         for (ll& x : a) x = x * inv_n % mod;
     }
 }
-
 // a * b mod `mod`, where mod is an NTT-friendly prime large enough for the result size
 vector<ll> multiply_ntt(vector<ll> a, vector<ll> b, ll mod) {
     int need = a.size() + b.size() - 1, len = 1;
@@ -102,7 +78,6 @@ vector<ll> multiply_ntt(vector<ll> a, vector<ll> b, ll mod) {
     a.resize(need);
     return a;
 }
-
 // small inputs: plain O(n*m) is faster. returns exact products as __int128
 vector<__int128> multiply_naive(const vector<ll>& a, const vector<ll>& b) {
     vector<__int128> res(a.size() + b.size() - 1, 0);
@@ -110,7 +85,6 @@ vector<__int128> multiply_naive(const vector<ll>& a, const vector<ll>& b) {
         for (int j = 0; j < (int)b.size(); j++) res[i + j] += (__int128)a[i] * b[j];
     return res;
 }
-
 // exact result as __int128 via 3 NTT primes + CRT (Garner). valid while |coef| < ~3.9e25
 vector<__int128> multiply_three_primes(const vector<ll>& a, const vector<ll>& b) {
     const ll m1 = 998244353, m2 = 167772161, m3 = 469762049;
@@ -130,7 +104,6 @@ vector<__int128> multiply_three_primes(const vector<ll>& a, const vector<ll>& b)
     }
     return res;
 }
-
 // a * b with every coefficient taken mod `mod`. works for ANY mod >= 1
 vector<ll> multiply(const vector<ll>& a, const vector<ll>& b, ll mod = 998244353) {
     if (a.empty() || b.empty()) return {};
@@ -152,7 +125,6 @@ vector<ll> multiply(const vector<ll>& a, const vector<ll>& b, ll mod = 998244353
     for (int i = 0; i < need; i++) res[i] = (ll)(big[i] % mod);
     return res;
 }
-
 // exact a * b (no mod). inputs may be negative. every result coefficient must fit in ll
 vector<ll> multiply_exact(const vector<ll>& a, const vector<ll>& b) {
     if (a.empty() || b.empty()) return {};
@@ -161,7 +133,6 @@ vector<ll> multiply_exact(const vector<ll>& a, const vector<ll>& b) {
     for (int i = 0; i < (int)big.size(); i++) res[i] = (ll)big[i];
     return res;
 }
-
 // product of many polynomials, divide & conquer: O(total_degree * log^2)
 vector<ll> multiply_all(vector<vector<ll>> polys, ll mod = 998244353) {
     if (polys.empty()) return {1};
@@ -173,172 +144,14 @@ vector<ll> multiply_all(vector<vector<ll>> polys, ll mod = 998244353) {
     }
     return polys[0];
 }
-
-
-// ======================================= APPLICATIONS =======================================
-// "sum -> count" results are returned as vector of {value, count}, sorted by value, count > 0.
-// Values may be negative. Needs (max value - min value) of each array up to ~1e6.
-
-// helper: frequency array of values shifted by their minimum
-vector<ll> frequency_array(const vector<ll>& a, ll& min_value) {
-    min_value = *min_element(a.begin(), a.end());
-    ll max_value = *max_element(a.begin(), a.end());
-    vector<ll> f(max_value - min_value + 1, 0);
-    for (ll x : a) f[x - min_value]++;
-    return f;
-}
-
-// 1. for every s: number of pairs (i, j) with a[i] + b[j] = s
-vector<pair<ll, ll>> all_pair_sums(const vector<ll>& a, const vector<ll>& b) {
-    ll mina, minb;
-    vector<ll> fa = frequency_array(a, mina), fb = frequency_array(b, minb);
-    vector<ll> c = multiply_exact(fa, fb);
-    vector<pair<ll, ll>> res;
-    for (int s = 0; s < (int)c.size(); s++) if (c[s] > 0) res.push_back({s + mina + minb, c[s]});
-    return res;
-}
-
-// 2. for every d: number of pairs (i, j) with a[i] - b[j] = d
-vector<pair<ll, ll>> all_pair_differences(const vector<ll>& a, vector<ll> b) {
-    for (ll& x : b) x = -x;
-    return all_pair_sums(a, b);
-}
-
-// 3. same array, two DIFFERENT indices i < j: number of pairs with a[i] + a[j] = s
-vector<pair<ll, ll>> all_pair_sums_same_array(const vector<ll>& a) {
-    ll mn;
-    vector<ll> f = frequency_array(a, mn);
-    vector<ll> c = multiply_exact(f, f);
-    for (int v = 0; v < (int)f.size(); v++) c[2 * v] -= f[v];      // remove i == j
-    vector<pair<ll, ll>> res;
-    for (int s = 0; s < (int)c.size(); s++) if (c[s] > 0) res.push_back({s + 2 * mn, c[s] / 2});
-    return res;
-}
-
-// 4. same array: for every d >= 0, number of pairs i < j with |a[i] - a[j]| = d
-vector<pair<ll, ll>> all_pair_abs_differences_same_array(const vector<ll>& a) {
-    ll mn;
-    vector<ll> f = frequency_array(a, mn);
-    vector<ll> rev(f.rbegin(), f.rend());
-    vector<ll> c = multiply_exact(f, rev);                        // c[off + d] = #ordered (i, j) with a[i] - a[j] = d
-    int off = f.size() - 1;
-    vector<pair<ll, ll>> res;
-    ll zero = (c[off] - (ll)a.size()) / 2;                        // remove i == j, then unordered
-    if (zero > 0) res.push_back({0, zero});
-    for (int d = 1; off + d < (int)c.size(); d++)
-        if (c[off + d] > 0) res.push_back({d, c[off + d]});       // ordered with diff +d == unordered with |diff| d
-    return res;
-}
-
-// 5. how many subsets (by index) have sum s, for every s in [0, sum(a)]. a[i] >= 0, sum(a) up to ~1e6
-vector<ll> subset_sum_counts(const vector<ll>& a, ll mod = 998244353) {
-    vector<vector<ll>> polys;
-    for (ll x : a) {
-        vector<ll> p(x + 1, 0);
-        p[0] += 1, p[x] += 1;                                     // 1 + z^x
-        polys.push_back(p);
-    }
-    return multiply_all(polys, mod);
-}
-
-// 6. which sums can be made by picking EXACTLY k items (repetition allowed) from a (a[i] >= 0)?
-//    returns reachable[s] for s in [0, k * max(a)]. k * max(a) up to ~1e6
-vector<bool> reachable_sums_with_k_items(const vector<ll>& a, ll k) {
-    ll mx = *max_element(a.begin(), a.end());
-    vector<ll> base(mx + 1, 0), res = {1};
-    for (ll x : a) base[x] = 1;
-    auto clamp01 = [](vector<ll>& p) { for (ll& x : p) x = x ? 1 : 0; };
-    while (k > 0) {                                               // counts stay < 998244353 after clamping
-        if (k & 1) res = multiply(res, base), clamp01(res);
-        k >>= 1;
-        if (k) base = multiply(base, base), clamp01(base);
-    }
-    vector<bool> reachable(res.size());
-    for (int i = 0; i < (int)res.size(); i++) reachable[i] = res[i] != 0;
-    return reachable;
-}
-
-// 7. number of ways to pick one element from EACH array so that the total is s (all values >= 0)
-//    returns ways[s] mod `mod` for s in [0, sum of maxes]
-vector<ll> pick_one_from_each_sum_counts(const vector<vector<ll>>& arrays, ll mod = 998244353) {
-    vector<vector<ll>> polys;
-    for (auto& arr : arrays) {
-        vector<ll> p(*max_element(arr.begin(), arr.end()) + 1, 0);
-        for (ll x : arr) p[x]++;
-        polys.push_back(p);
-    }
-    return multiply_all(polys, mod);
-}
-
-// 8. wildcard matching: all positions i where pattern matches text starting at i.
-//    `wild` matches any single char, in BOTH strings. O((n + m) log)
-vector<int> wildcard_match(const string& text, const string& pattern, char wild = '?') {
-    int n = text.size(), m = pattern.size();
-    if (m > n) return {};
-    // sum over j of  p * t * (p - t)^2  = p^3 t - 2 p^2 t^2 + p t^3, wildcard -> 0
-    vector<ll> t1(n), t2(n), t3(n), p1(m), p2(m), p3(m);
-    for (int i = 0; i < n; i++) {
-        ll v = text[i] == wild ? 0 : (unsigned char)text[i];
-        t1[i] = v, t2[i] = v * v, t3[i] = v * v * v;
-    }
-    for (int j = 0; j < m; j++) {
-        ll v = pattern[m - 1 - j] == wild ? 0 : (unsigned char)pattern[m - 1 - j];   // reversed
-        p1[j] = v, p2[j] = v * v, p3[j] = v * v * v;
-    }
-    vector<ll> a = multiply_exact(p3, t1), b = multiply_exact(p2, t2), c = multiply_exact(p1, t3);
-    vector<int> res;
-    for (int i = 0; i + m <= n; i++) if (a[i + m - 1] - 2 * b[i + m - 1] + c[i + m - 1] == 0) res.push_back(i);
-    return res;
-}
-
-// 9. for every shift i (0 <= i <= n - m): number of j with text[i + j] == pattern[j]
-//    O(alphabet * (n + m) log). good for small alphabets (DNA, binary, lowercase)
-vector<ll> match_count_at_each_shift(const string& text, const string& pattern) {
-    int n = text.size(), m = pattern.size();
-    if (m > n) return {};
-    vector<ll> res(n - m + 1, 0);
-    set<char> chars(pattern.begin(), pattern.end());
-    for (char ch : chars) {
-        vector<ll> t(n), p(m);
-        for (int i = 0; i < n; i++) t[i] = text[i] == ch;
-        for (int j = 0; j < m; j++) p[j] = pattern[m - 1 - j] == ch;
-        vector<ll> c = multiply_exact(t, p);
-        for (int i = 0; i + m <= n; i++) res[i] += c[i + m - 1];
-    }
-    return res;
-}
-
-// 10. multiply two big non-negative integers given as decimal strings
-string multiply_big_numbers(const string& x, const string& y) {
-    vector<ll> a(x.rbegin(), x.rend()), b(y.rbegin(), y.rend());
-    for (ll& d : a) d -= '0';
-    for (ll& d : b) d -= '0';
-    vector<ll> c = multiply_exact(a, b);
-    for (int i = 0; i < (int)c.size(); i++) {
-        if (c[i] >= 10) {
-            if (i + 1 == (int)c.size()) c.push_back(0);
-            c[i + 1] += c[i] / 10, c[i] %= 10;
-        }
-    }
-    while (c.size() > 1 && c.back() == 0) c.pop_back();
-    string s;
-    for (int i = c.size() - 1; i >= 0; i--) s += char('0' + c[i]);
-    return s;
-}
-
-
-int main(){
-    vector<ll> a = {1, 2, 3}, b = {1, 1};
-    for (ll x : multiply(a, b)) cout << x << " ";                       // 1 3 5 3
-    cout << "\n";
-    for (ll x : multiply(a, b, 1000000007)) cout << x << " ";           // same, any mod
-    cout << "\n";
-
-    for (auto p : all_pair_sums({1, 2, 5}, {-1, 3})) cout << p.first << ":" << p.second << " ";   // 0:1 1:1 4:2 5:1 8:1
-    cout << "\n";
-    for (ll x : subset_sum_counts({1, 2, 3})) cout << x << " ";          // 1 1 1 2 1 1 1
-    cout << "\n";
-    for (int i : wildcard_match("abcabd", "ab?")) cout << i << " ";       // 0 3
-    cout << "\n";
-    cout << multiply_big_numbers("123456789", "987654321") << "\n";      // 121932631112635269
-}
+// Applications (frequency arrays f[x - min], then multiply_exact):
+//  pair sums a[i]+b[j]=s: conv(fa, fb), shift by mina+minb. differences: negate b.
+//  same array i<j: c=conv(f,f); c[2v]-=f[v]; c/=2.  |a_i-a_j|=d: conv(f, reverse(f)), index off=|f|-1 is d=0.
+//  #subsets with sum s: multiply_all over (1 + z^x).  exactly k items w/ repetition: binary power of base, clamp to 0/1.
+//  one from each array: multiply_all of their frequency polys.
+//  wildcard match: sum p t (p-t)^2 = p^3t - 2p^2t^2 + pt^3 (wild=0), pattern reversed; zero at i+m-1 -> match.
+//  match count per shift (small alphabet): for each char conv(text==c, rev(pattern==c)).
+//  big int multiply: digits reversed, conv, carry.
+//  only reachability (k-fold sums): after each multiply res[i] = (res[i] > 0), trim -> stays 0/1.
+//  self shifts (max equal chars s vs s shifted k): per char A[i]=[s_i==c], B[n-1-i]=same; matches(k) = sum_c conv[n-1+k].
+//  k-inversions (#i<j, s_i=B, s_j=A, j-i=k): reverse s, A[i]=[s_i=='A'], B[n-1-i]=[s_i=='B'], ans(k) = conv[n-1-k].

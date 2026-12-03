@@ -1,0 +1,6 @@
+Versions with copies (CSES 1737): roots vector; set: roots[k] = update(roots[k], ...); copy: roots.push_back(roots[k]).
+Count and sum of values <= x in a[l..r] (static): compress values, root[i] = add (cnt 1, sum a[i]) at pos(a[i]) on root[i-1]; answer = query(root[r]) - query(root[l-1]) on prefix [1, upper_bound(x)]. Store {cnt, sum} in nodes.
+Smallest sum not representable by a[l..r] (CSES 2184 missing coin sum): reach = 1; loop: s = sum of values <= reach in [l,r] (as above); if s < reach answer reach else reach = s + 1. O(log n * log C) per query.
+k-th smallest in a[l..r]: version i inserts a[i] (count); descend on root[r] - root[l-1] (Ragib PersistentST). Alternative: sort values, version j = first j smallest positions set, binary search smallest j with count in [l,r] >= k.
+k-th index among elements >= v (HackerRank): sort values descending, version i adds position of the i-th largest; binary search the last version with value >= v, then kth on positions.
+k-th smallest on tree path (SPOJ COT): root[u] built on root[parent] in dfs; query kth(root[u], root[v], root[lca], root[par(lca)]).

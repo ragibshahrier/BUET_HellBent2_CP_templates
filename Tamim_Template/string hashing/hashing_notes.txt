@@ -1,0 +1,7 @@
+Base polynomial hash: Ragib String/hashing. Hash on vector<ll> (e.g. difference arrays, CF 471D: match diff arrays of length w-1, w==1 -> answer n): same code with values (x mod M)+1.
+Rolling window of length k: fwd: h = (h - out*B^(k-1))*B + in. reverse: h = (h - out)/B + in*B^(k-1) (precompute inverse of B).
+Big numbers as strings (ABC339F a_i*a_j = a_k): reduce each mod 2 random large primes, count pairs with a hash map of pairs.
+Anti-hash (find s' != s with equal hash for given B, M): birthday / meet in middle: random single-char changes in left half, store hash diff -> step in map; random changes in right half until diff == -stored diff. ~2*10^5 steps each side.
+XOR hashing: assign random 64-bit key to each value; multiset equality of ranges (anagram subarrays) = prefix xor of keys (sum of keys also works, better for multiplicity).
+Every element occurs a multiple of k times in subarray: per value keep freq mod k, hash = sum freq_mod*key[x]; equal prefix hashes => valid. "exactly 3 times" (CF 1418G): additionally keep two pointers so no value occurs >3 times in window, removing prefix hashes from the count map as the left end moves.
+Square product subsets (CF 895C, a_i<=70): parity mask over 19 primes; dp over values, choosing odd count of value v (2^(cnt-1) ways) xors its mask, even count (2^(cnt-1) ways) keeps; answer dp[0]-1. (or linear basis: 2^(n-rank) - 1)
