@@ -1,36 +1,4 @@
-// dp optimizations: divide & conquer, Knuth, Aliens trick (lambda optimization)
-
-// ---------- divide & conquer optimization ----------
-// dp[j][i] = min over p < i of dp[j-1][p] + cost(p+1, i), when the best p (opt) is non-decreasing in i
-// O(k n log n) * (cost of costOf). set prv[0] = 0, prv[i>0] = INF for the first layer, run k layers
-namespace DnC {
-    const int INF = LLONG_MAX / 4;
-    vi prv, cur;
-    function<int(int, int)> costOf;        // cost of the piece l..r (1-indexed, inclusive)
-    void compute(int lo, int hi, int optl, int optr) {
-        if (lo > hi) return;
-        int mid = (lo + hi) / 2, best = INF, bj = optl;
-        for (int p = optl; p <= min(mid - 1, optr); p++) {
-            if (prv[p] >= INF) continue;
-            int c = prv[p] + costOf(p + 1, mid);
-            if (c < best) best = c, bj = p;
-        }
-        cur[mid] = best;
-        compute(lo, mid - 1, optl, bj);
-        compute(mid + 1, hi, bj, optr);
-    }
-    int solve(int n, int k)                // cut 1..n into exactly k non-empty pieces
-    {
-        prv.assign(n + 1, INF);
-        prv[0] = 0;
-        rep(layer, 0, k) {
-            cur.assign(n + 1, INF);
-            compute(1, n, 0, n - 1);
-            prv = cur;
-        }
-        return prv[n];
-    }
-}
+// dp optimizations: Knuth, Aliens trick (lambda optimization)
 
 // ---------- Knuth optimization ----------
 // dp[i][j] = min over i < k < j of dp[i][k] + dp[k][j] + w(i, j), dp[i][i+1] = 0

@@ -1,4 +1,4 @@
-// segtree, point assign + range query, 0-based. change Node + merge for min/max/gcd/... (identity = Node())
+// point assign, range query, 0-based. other ops: change Node + merge (Node() = identity)
 struct Node { ll sum = 0; Node() {} Node(ll v) : sum(v) {} };
 Node merge(const Node &a, const Node &b) { return Node(a.sum + b.sum); }
 struct SegmentTree {

@@ -1,7 +1,7 @@
-// sparse table, O(1) idempotent range query (min / max / gcd). SparseTable st(a); st.query(l, r) inclusive
+// O(1) range min / max / gcd, query(l, r) inclusive
 struct SparseTable {
     vvi t;
-    static int op(int a, int b) { return min(a, b); } // change to max / __gcd
+    static int op(int a, int b) { return min(a, b); }
     SparseTable(const vi &a) {
         int n = a.size(), k = 64 - __builtin_clzll(max(n, 1LL));
         t.assign(k, vi(n));

@@ -16,9 +16,9 @@ void build(ll entry, ll par) { // call build(1, -1) after sizing sub, centroidPa
     vector<ll> used = {0}; cnt[0] = 1;
     for (ll v : adj[c]) if (!removed[v]) {
         vector<ll> dist; get_dist(v, c, 1, dist);
-        for (ll d : dist) ans += cnt[k - d];          // query against earlier subtrees first
-        for (ll d : dist) cnt[d]++, used.push_back(d); // then insert
+        for (ll d : dist) ans += cnt[k - d];
+        for (ll d : dist) cnt[d]++, used.push_back(d);
     }
-    for (ll d : used) cnt[d] = 0;                      // reset only what was touched
+    for (ll d : used) cnt[d] = 0;
     for (ll v : adj[c]) if (!removed[v]) build(v, c);
 }

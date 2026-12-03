@@ -37,11 +37,38 @@ TY = set('int long short char bool double float void unsigned signed ll ld ull v
          'array pair map set multiset unordered_map unordered_set deque queue stack priority_queue bitset complex size_t '
          'int32_t int64_t uint32_t uint64_t __int128 i128 Point Point3 Node T'.split())
 TOK = re.compile(r'''(?P<c>//.*)|(?P<s>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?P<p>^\s*#\s*\w+)|(?P<n>\b\d[\d.]*(?:e[+-]?\d+)?[a-zA-Z]*\b)|(?P<w>\b[A-Za-z_]\w*\b)''')
+TYPEKW = {'unsigned', 'signed', 'const', 'static', 'inline', 'constexpr', 'auto', 'friend', 'virtual', 'explicit'}
+NOTDEF = KW | {'return', 'else', 'new', 'delete', 'case', 'throw', 'sizeof', 'do', 'operator'}
+def is_def(line, m, code_end):  # identifier m (followed by '(') starts a function definition?
+    name = m.group(0)
+    if name in NOTDEF: return False
+    k = m.end()
+    while k < code_end and line[k] == ' ': k += 1
+    if k >= code_end or line[k] != '(': return False
+    before = line[:m.start()].rstrip()
+    if before.endswith(('&&', '||', '**')): return False
+    b2 = before.rstrip('*& ')
+    if not b2 or not (b2[-1] == '>' or re.search(r'[A-Za-z_]\w*$', b2)): return False
+    pw = re.search(r'([A-Za-z_]\w*)$', b2)
+    if pw and pw.group(1) in NOTDEF - TYPEKW: return False
+    if b2 != before and not (pw and (pw.group(1) in TY or pw.group(1)[0].isupper()) or b2[-1] == '>'): return False  # 'x * f(' is a product
+    depth, j = 0, k
+    while j < code_end:
+        depth += line[j] == '('; depth -= line[j] == ')'
+        if depth == 0: break
+        j += 1
+    rest = line[j + 1:code_end].strip() if j < code_end else ''
+    return rest == '' or rest.startswith(('{', 'const', '->', ':', 'noexcept'))
+
 def hl_line(line):
+    ms = list(TOK.finditer(line))
+    code_end = next((m.start() for m in ms if m.lastgroup == 'c'), len(line))
     out, last = [], 0
-    for m in TOK.finditer(line):
+    for m in ms:
         out.append(html.escape(line[last:m.start()])); t = html.escape(m.group(0)); k = m.lastgroup
-        cls = ('k' if m.group(0) in KW else 'y' if m.group(0) in TY else None) if k == 'w' else k
+        if k == 'w': cls = 'f' if is_def(line, m, code_end) else 'k' if m.group(0) in KW else None
+        elif k == 'n' or k == 'w': cls = None
+        else: cls = k
         out.append(f'<span class={cls}>{t}</span>' if cls else t); last = m.end()
     out.append(html.escape(line[last:]))
     return ''.join(out)
@@ -123,21 +150,22 @@ def build(PAGES):
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
     @page {{ size: A4 landscape; margin: 7mm 6mm 7mm 6mm; }}
-    body {{ margin: 0; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6.4pt; line-height: 1.17; column-count: 3; column-gap: 4mm; column-rule: 0.4pt solid #bbb; }}
+    body {{ margin: 0; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6.4pt; line-height: 1.17; column-count: 3; column-gap: 4mm; column-rule: 0.4pt solid #ddd5c5; }}
     pre {{ margin: 0 0 2px 0; white-space: pre-wrap; word-break: break-all; font-family: inherit; }}
-    .c {{ color: #2e7d32; font-style: italic; }} .s {{ color: #b23c00; }} .k {{ color: #0033b3; font-weight: bold; }}
-    .y {{ color: #00838f; }} .n {{ color: #8e24aa; }} .p {{ color: #9e2a8c; }}
-    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 4px; background: #1a237e; color: #fff; break-after: avoid; }}
-    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; color: #1a237e; border-bottom: 1pt solid #1a237e; break-after: avoid; }}
-    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #e3e8f7; color: #0d1b5e; padding: 0 3px; border-left: 2pt solid #3949ab; break-after: avoid; }}
+    body {{ color: #2f2c28; }}
+    .c {{ color: #7d8a74; font-style: italic; }} .s {{ color: #a0703a; }} .k {{ font-weight: bold; color: #3d3833; }}
+    .f {{ color: #b23a32; font-weight: bold; }} .p {{ color: #8a7591; }}
+    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 5px; background: #4a4a40; color: #f6f2e8; letter-spacing: 0.3px; break-after: avoid; }}
+    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; color: #4a4a40; border-bottom: 0.8pt solid #c9bfa8; break-after: avoid; }}
+    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #f1ece1; color: #3d3833; padding: 0 3px; border-left: 2pt solid #c19a6b; break-after: avoid; }}
     .tex, .note {{ font-family: Arial, sans-serif; font-size: 6.4pt; line-height: 1.22; margin-bottom: 2px; }}
-    .note b {{ color: #0d47a1; }} .nl {{ margin-bottom: 1px; }}
-    .tex .hd {{ display: block; margin-top: 2px; color: #0d47a1; }}
+    .note b {{ color: #8a4f2e; }} .nl {{ margin-bottom: 1px; }}
+    .tex .hd {{ display: block; margin-top: 2px; color: #8a4f2e; }}
     .katex {{ font-size: 1.0em; }}
-    .title {{ font-family: Arial, sans-serif; font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 3px; }}
+    .title {{ font-family: Arial, sans-serif; color: #4a4a40; font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 3px; }}
     .toc {{ font-family: Arial, sans-serif; font-size: 6.6pt; margin-bottom: 4px; }}
     .toc div {{ display: flex; justify-content: space-between; }}
-    .t1 {{ font-weight: bold; margin-top: 2px; color: #1a237e; }} .t2 {{ padding-left: 8px; }}
+    .t1 {{ font-weight: bold; margin-top: 2px; color: #4a4a40; }} .t2 {{ padding-left: 8px; }}
     </style></head><body>
     <div class=title>BUET HellBent 2.0</div>
     <div class=toc>{''.join(toc)}</div>
