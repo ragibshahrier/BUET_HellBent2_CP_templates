@@ -66,8 +66,7 @@ def hl_line(line):
     out, last = [], 0
     for m in ms:
         out.append(html.escape(line[last:m.start()])); t = html.escape(m.group(0)); k = m.lastgroup
-        if k == 'w': cls = 'f' if is_def(line, m, code_end) else 'k' if m.group(0) in KW else None
-        elif k == 'n' or k == 'w': cls = None
+        if k == 'w': cls = 'f' if is_def(line, m, code_end) else 'k' if m.group(0) in KW else 'y' if m.group(0) in TY else None
         else: cls = k
         out.append(f'<span class={cls}>{t}</span>' if cls else t); last = m.end()
     out.append(html.escape(line[last:]))
@@ -150,22 +149,22 @@ def build(PAGES):
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
     @page {{ size: A4 landscape; margin: 7mm 6mm 7mm 6mm; }}
-    body {{ margin: 0; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6.4pt; line-height: 1.17; column-count: 3; column-gap: 4mm; column-rule: 0.4pt solid #ddd5c5; }}
+    body {{ margin: 0; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6.4pt; line-height: 1.17; column-count: 3; column-gap: 4mm; column-rule: 0.5pt solid #e8d9b8; }}
     pre {{ margin: 0 0 2px 0; white-space: pre-wrap; word-break: break-all; font-family: inherit; }}
-    body {{ color: #2f2c28; }}
-    .c {{ color: #7d8a74; font-style: italic; }} .s {{ color: #a0703a; }} .k {{ font-weight: bold; color: #3d3833; }}
-    .f {{ color: #b23a32; font-weight: bold; }} .p {{ color: #8a7591; }}
-    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 5px; background: #4a4a40; color: #f6f2e8; letter-spacing: 0.3px; break-after: avoid; }}
-    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; color: #4a4a40; border-bottom: 0.8pt solid #c9bfa8; break-after: avoid; }}
-    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #f1ece1; color: #3d3833; padding: 0 3px; border-left: 2pt solid #c19a6b; break-after: avoid; }}
+    body {{ color: #222; }}
+    .c {{ color: #3f8f5a; font-style: italic; }} .s {{ color: #c2620a; }} .k {{ font-weight: bold; color: #8e3a9d; }}
+    .f {{ color: #d32f2f; font-weight: bold; }} .p {{ color: #a0527a; }} .y {{ color: #00897b; }} .n {{ color: #b8860b; }}
+    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 5px; background: #24584b; color: #fff8e7; letter-spacing: 0.3px; break-after: avoid; }}
+    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; color: #24584b; border-bottom: 1pt solid #e3a33b; break-after: avoid; }}
+    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #fdf0d8; color: #3a2c14; padding: 0 3px; border-left: 2.5pt solid #e3a33b; break-after: avoid; }}
     .tex, .note {{ font-family: Arial, sans-serif; font-size: 6.4pt; line-height: 1.22; margin-bottom: 2px; }}
-    .note b {{ color: #8a4f2e; }} .nl {{ margin-bottom: 1px; }}
-    .tex .hd {{ display: block; margin-top: 2px; color: #8a4f2e; }}
+    .note b {{ color: #b8432c; }} .nl {{ margin-bottom: 1px; }}
+    .tex .hd {{ display: block; margin-top: 2px; color: #24584b; }}
     .katex {{ font-size: 1.0em; }}
-    .title {{ font-family: Arial, sans-serif; color: #4a4a40; font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 3px; }}
+    .title {{ font-family: Arial, sans-serif; color: #24584b; font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 3px; }}
     .toc {{ font-family: Arial, sans-serif; font-size: 6.6pt; margin-bottom: 4px; }}
     .toc div {{ display: flex; justify-content: space-between; }}
-    .t1 {{ font-weight: bold; margin-top: 2px; color: #4a4a40; }} .t2 {{ padding-left: 8px; }}
+    .t1 {{ font-weight: bold; margin-top: 2px; color: #24584b; }} .t2 {{ padding-left: 8px; }}
     </style></head><body>
     <div class=title>BUET HellBent 2.0</div>
     <div class=toc>{''.join(toc)}</div>
