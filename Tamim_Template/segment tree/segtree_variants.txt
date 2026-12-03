@@ -1,4 +1,4 @@
-Base trees: point_update (Node + merge), lazy_assign_add, segtree_2d, dynamic segtree, persistent. Usually only Node + merge (+ apply) change:
+Base trees: point_update (Node + merge), lazy_add_sum, lazy_assign_add, segtree_descend (first >= x, k-th), segtree_2d, dynamic segtree, persistent. Usually only Node + merge (+ apply) change:
 Min with index: Node {mn, idx}, merge keeps the smaller (tie: left). Identity {INF, -1}.
 Max subarray sum in a range: Node {sum, pref, suff, best}; sum = a.sum+b.sum, pref = max(a.pref, a.sum+b.pref), suff = max(b.suff, b.sum+a.suff), best = max(a.best, b.best, a.suff+b.pref). Out of range: return the other side.
 Range xor-update, range xor-query: apply(x): if segment length is odd, val ^= x; lazy ^= x.
