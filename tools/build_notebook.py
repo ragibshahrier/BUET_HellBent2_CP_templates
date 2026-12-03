@@ -30,34 +30,43 @@ def files_of(part):
         out.append((sub, title, rel))
     return sorted(out, key=lambda x: (x[0], x[1]))  # ASCII order
 
+KW = set('if else for while do return break continue switch case default goto struct class union enum template typename '
+         'using namespace public private protected const constexpr static inline virtual operator new delete this friend '
+         'true false nullptr sizeof typedef auto mutable explicit try catch throw noexcept'.split())
+TY = set('int long short char bool double float void unsigned signed ll ld ull vi vvi pi vpi vll pll si mii string vector '
+         'array pair map set multiset unordered_map unordered_set deque queue stack priority_queue bitset complex size_t '
+         'int32_t int64_t uint32_t uint64_t __int128 i128 Point Point3 Node T'.split())
+TOK = re.compile(r'''(?P<c>//.*)|(?P<s>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?P<p>^\s*#\s*\w+)|(?P<n>\b\d[\d.]*(?:e[+-]?\d+)?[a-zA-Z]*\b)|(?P<w>\b[A-Za-z_]\w*\b)''')
+def hl_line(line):
+    out, last = [], 0
+    for m in TOK.finditer(line):
+        out.append(html.escape(line[last:m.start()])); t = html.escape(m.group(0)); k = m.lastgroup
+        cls = ('k' if m.group(0) in KW else 'y' if m.group(0) in TY else None) if k == 'w' else k
+        out.append(f'<span class={cls}>{t}</span>' if cls else t); last = m.end()
+    out.append(html.escape(line[last:]))
+    return ''.join(out)
+
 def code_html(src):
-    out = []
-    for line in src.expandtabs(4).split('\n'):
-        # find // outside string/char literal
-        i, q, cut = 0, None, -1
-        while i < len(line):
-            c = line[i]
-            if q:
-                if c == '\\': i += 1
-                elif c == q: q = None
-            elif c in '"\'':
-                q = c
-            elif line.startswith('//', i):
-                cut = i; break
-            i += 1
-        if cut >= 0: out.append(html.escape(line[:cut]) + '<span class=c>' + html.escape(line[cut:]) + '</span>')
-        else: out.append(html.escape(line))
-    while out and not out[-1].strip(): out.pop()
-    while out and not out[0].strip(): out.pop(0)
-    # collapse runs of blank lines
+    lines = src.expandtabs(4).split('\n')
+    while lines and not lines[-1].strip(): lines.pop()
+    while lines and not lines[0].strip(): lines.pop(0)
     res, blank = [], False
-    for l in out:
+    for l in lines:
         if not l.strip():
             if blank: continue
             blank = True
         else: blank = False
-        res.append(l)
+        res.append(hl_line(l))
     return '<pre>' + '\n'.join(res) + '</pre>'
+
+def note_html(src):  # each line "statement: idea" -> statement in bold blue
+    out = []
+    for l in src.strip().split('\n'):
+        if not l.strip(): continue
+        m = re.match(r'^([^:]{3,160}?):\s(.*)$', l)
+        body = f'<b>{html.escape(m.group(1))}:</b> {html.escape(m.group(2))}' if m else html.escape(l)
+        out.append('<div class=nl>&#9656; ' + body + '</div>')
+    return '<div class=note>' + ''.join(out) + '</div>'
 
 def tex_html(src):
     s = src
@@ -84,7 +93,7 @@ def build(PAGES):
     def sec(level, num, title):
         anchor = 's' + num.replace('.', '_')
         pg = PAGES.get(num, '')
-        toc.append(f'<div class="t{level}"><span>{num} {html.escape(title)}</span><span>{pg}</span></div>')
+        if level < 3: toc.append(f'<div class="t{level}"><span>{num} {html.escape(title)}</span><span>{pg}</span></div>')
         tag = {1: 'h1', 2: 'h2', 3: 'h3'}[level]
         body.append(f'<{tag} id={anchor} data-num="{num}">{num} {html.escape(title)}</{tag}>')
 
@@ -105,7 +114,7 @@ def build(PAGES):
             sec(3, f'{pi}.{si}.{cnt[sub]}', title)
             src = open(os.path.join(REPO, part, rel), encoding='utf-8', errors='replace').read()
             if rel.endswith('.tex'): body.append(tex_html(src))
-            elif rel.endswith('.txt'): body.append('<div class=note>' + '<br>'.join('&bull; ' + html.escape(l) for l in src.strip().split('\n') if l.strip()) + '</div>')
+            elif rel.endswith('.txt'): body.append(note_html(src))
             else: body.append(code_html(src))
 
     doc = f'''<!DOCTYPE html><html><head><meta charset=utf-8>
@@ -116,17 +125,19 @@ def build(PAGES):
     @page {{ size: A4 landscape; margin: 7mm 6mm 7mm 6mm; }}
     body {{ margin: 0; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6.4pt; line-height: 1.17; column-count: 3; column-gap: 4mm; column-rule: 0.4pt solid #bbb; }}
     pre {{ margin: 0 0 2px 0; white-space: pre-wrap; word-break: break-all; font-family: inherit; }}
-    .c {{ color: #555; font-style: italic; }}
-    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 3px; background: #222; color: #fff; break-after: avoid; }}
-    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; border-bottom: 0.8pt solid #000; break-after: avoid; }}
-    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #e8e8e8; padding: 0 2px; break-after: avoid; }}
+    .c {{ color: #2e7d32; font-style: italic; }} .s {{ color: #b23c00; }} .k {{ color: #0033b3; font-weight: bold; }}
+    .y {{ color: #00838f; }} .n {{ color: #8e24aa; }} .p {{ color: #9e2a8c; }}
+    h1 {{ font-size: 9pt; margin: 3px 0 2px; padding: 1px 4px; background: #1a237e; color: #fff; break-after: avoid; }}
+    h2 {{ font-size: 7.8pt; margin: 3px 0 1px; color: #1a237e; border-bottom: 1pt solid #1a237e; break-after: avoid; }}
+    h3 {{ font-size: 6.9pt; margin: 2px 0 1px; background: #e3e8f7; color: #0d1b5e; padding: 0 3px; border-left: 2pt solid #3949ab; break-after: avoid; }}
     .tex, .note {{ font-family: Arial, sans-serif; font-size: 6.4pt; line-height: 1.22; margin-bottom: 2px; }}
-    .tex .hd {{ display: block; margin-top: 2px; }}
+    .note b {{ color: #0d47a1; }} .nl {{ margin-bottom: 1px; }}
+    .tex .hd {{ display: block; margin-top: 2px; color: #0d47a1; }}
     .katex {{ font-size: 1.0em; }}
     .title {{ font-family: Arial, sans-serif; font-size: 13pt; font-weight: bold; text-align: center; margin: 0 0 3px; }}
-    .toc {{ font-family: Arial, sans-serif; font-size: 6.4pt; break-after: column; }}
+    .toc {{ font-family: Arial, sans-serif; font-size: 6.6pt; margin-bottom: 4px; }}
     .toc div {{ display: flex; justify-content: space-between; }}
-    .t1 {{ font-weight: bold; margin-top: 2px; }} .t2 {{ padding-left: 6px; font-weight: bold; }} .t3 {{ padding-left: 14px; }}
+    .t1 {{ font-weight: bold; margin-top: 2px; color: #1a237e; }} .t2 {{ padding-left: 8px; }}
     </style></head><body>
     <div class=title>BUET HellBent 2.0</div>
     <div class=toc>{''.join(toc)}</div>
@@ -145,7 +156,7 @@ def heading_pages():
             for l in b.get('lines', []):
                 for sp in l['spans']:
                     m = re.match(r'^(\d+(?:\.\d+)*) ', sp['text'])
-                    if sp['size'] > 6.6 and m and m.group(1) not in pg: pg[m.group(1)] = i + 1
+                    if sp['size'] > 6.8 and m and m.group(1) not in pg: pg[m.group(1)] = i + 1
     return pg
 
 build({})

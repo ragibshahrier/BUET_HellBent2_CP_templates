@@ -1,4 +1,7 @@
-struct Trie { // string trie, duplicates + lazy erase + optional persistence (don't mix both on one object)
+// string trie (multiset). node 0 = root. freq = #words passing through a node, endCnt = #words ending there
+// insert / erase one copy / countString / countPrefix / checkString / checkPrefix. erase only lowers counts (lazy)
+// persistent: root_i = persistentInsert(root_{i-1}, s), queries take head = root_i (don't mix with normal insert)
+struct Trie {
     static const int N = 26; static int idx(char c) { return c - 'a'; } // change alphabet here
     struct TrieNode { int next[N]; int endCnt = 0, freq = 0; TrieNode() { fill(next, next + N, -1); } };
     vector<TrieNode> tree;
