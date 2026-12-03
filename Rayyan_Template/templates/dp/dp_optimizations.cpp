@@ -1,5 +1,4 @@
-// dp optimizations: divide & conquer, Knuth, monotone convex hull trick, slope trick
-// (unsorted lines/queries: use a Li Chao tree)
+// dp optimizations: divide & conquer, Knuth, Aliens trick (lambda optimization)
 
 // ---------- divide & conquer optimization ----------
 // dp[j][i] = min over p < i of dp[j-1][p] + cost(p+1, i), when the best p (opt) is non-decreasing in i
@@ -51,38 +50,27 @@ int knuth(const vi &p) {
     return dp[0][K - 1];
 }
 
-// ---------- monotone convex hull trick (minimum) ----------
-// add lines in order of DECREASING slope, query x in INCREASING order: amortized O(1)
-// for maximum: add (-m, -b) and negate the answer. unsorted -> Li Chao
-struct MonoCHT {
-    deque<pair<int, int>> h;               // (slope, intercept)
-    static int val(const pair<int, int> &l, int x) { return l.first * x + l.second; }
-    static bool bad(const pair<int, int> &a, const pair<int, int> &b, const pair<int, int> &c) {
-        return (__int128)(c.second - a.second) * (a.first - b.first) <= (__int128)(b.second - a.second) * (a.first - c.first);
+// ---------- Aliens trick (WQS binary search / lambda optimization) ----------
+// best(k) = min cost using EXACTLY k items/groups, best(k) convex in k (marginal gains shrink). Remove the k limit:
+// pay lam per item, run an O(n) dp that returns {min cost, min #items among optimal}. answer = cost + lam*k
+// smallest lam with cnt <= k. lam range must cover the slopes ([-C, C], C = max |marginal|). max-version: negate costs
+pair<int, int> lamDp(int lam);             // {cost incl. lam per item, #items}. ties -> FEWER items
+int aliens(int k, int lo, int hi) {
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;     // floor for negatives too
+        if (lamDp(mid).second <= k) hi = mid; else lo = mid + 1;
     }
-    void add(int m, int b) {
-        if (!h.empty() && h.back().first == m) {
-            if (h.back().second <= b) return;
-            h.pop_back();
-        }
-        pair<int, int> l = {m, b};
-        while (h.size() >= 2 && bad(h[h.size() - 2], h.back(), l)) h.pop_back();
-        h.push_back(l);
-    }
-    int query(int x) {
-        while (h.size() >= 2 && val(h[0], x) >= val(h[1], x)) h.pop_front();
-        return val(h[0], x);
-    }
-};
-
-// ---------- slope trick ----------
-// min total |change| to make a non-decreasing (strictly increasing: use a[i] - i)
-int makeNonDecreasing(const vi &a) {
-    priority_queue<int> pq;
-    int ans = 0;
-    for (int x : a) {
-        pq.push(x);
-        if (pq.top() > x) ans += pq.top() - x, pq.pop(), pq.push(x);
-    }
-    return ans;
+    return lamDp(lo).first - lo * k;
 }
+// example: max sum of EXACTLY k non-empty disjoint subarrays of A -> minimize -sum, each new subarray pays lam
+vi A;
+pair<int, int> lamDp(int lam) {
+    pi out = {0, 0}, in = {LLONG_MAX / 4, 0};          // {cost, cnt}: outside / inside a subarray
+    for (int x : A) {
+        pi nin = min(in, {out.first + lam, out.second + 1}); // extend, or open a new one
+        nin.first -= x;
+        out = min(out, nin), in = nin;
+    }
+    return out;
+}
+// call: aliens(k, -2e14, 2e14)  ->  answer = -aliens(...)  (k <= n)

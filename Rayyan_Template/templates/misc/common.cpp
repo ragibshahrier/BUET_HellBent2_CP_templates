@@ -19,15 +19,20 @@ int lis(const vi &a) {
     return d.size();
 }
 
-// binary search on the answer: smallest x in [lo, hi] with ok(x) true (ok is monotone false...true), hi + 1 if none
-template <class F> int firstTrue(int lo, int hi, F ok) {
-    hi++;
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (ok(mid)) hi = mid; else lo = mid + 1;
+// inversions (i < j, a[i] > a[j]) with merge sort, O(n log n). sorts a
+int inversions(vi &a, int l = 0, int r = -1) {
+    if (r == -1) r = a.size();
+    if (r - l < 2) return 0;
+    int m = (l + r) / 2, res = inversions(a, l, m) + inversions(a, m, r);
+    vi tmp; int i = l, j = m;
+    while (i < m || j < r) {
+        if (j == r || (i < m && a[i] <= a[j])) tmp.pb(a[i++]);
+        else res += m - i, tmp.pb(a[j++]);   // a[i..m-1] all > a[j]
     }
-    return lo;
+    copy(all(tmp), a.begin() + l);
+    return res;
 }
+// min adjacent swaps to sort = inversions. min swaps to turn a into b (same multiset): map b's positions, count inversions
 
 // ternary search for the max of a unimodal function on integers [lo, hi]
 template <class F> int ternaryMax(int lo, int hi, F f) {

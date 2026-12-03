@@ -9,4 +9,4 @@ void dfsEven(int u, int p, int d) {
     if (p != -1 && cov[u] >= 2) found = 1;
 }
 // directed: has an odd-length (closed walk) cycle iff some SCC is not bipartite (2-color edges inside each SCC)
-// -> run SCC (Rayyan scc_tarjan), then BFS-color treating intra-SCC edges as undirected... direction ignored: col[v]==col[u] on intra-SCC edge -> odd.
+// -> run SCC (Rayyan graph/scc_tarjan), then BFS-color treating intra-SCC edges as undirected... direction ignored: col[v]==col[u] on intra-SCC edge -> odd.

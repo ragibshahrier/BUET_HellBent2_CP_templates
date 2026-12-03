@@ -1,5 +1,0 @@
-Same skeleton (pull, push, recursive update with break condition + tag condition):
-Range mod x + point set + sum: node {sum, max}. No lazy. Break if max < x; at leaf apply %=. Each element drops >= half when changed, so O(n log n log C).
-Chmin + range gcd: node {sum, max1, max2, maxc, gcd_all, gcd_other (gcd of non-max elements)}. pull: gcd_other combines children's gcd_other for children whose max1 == p.max1, else that child's gcd_all; gcd_all = gcd(gcd_other, max1). apMin: change max1, gcd_all = gcd(gcd_other, v). push: apMin children with parent max1.
-Range AND x / OR x + sum: node {sum, and, or, lazy_add, len}. AND: break if (or & ~x) == 0; tag if (or & ~x) == (and & ~x) (all elements lose the same bits) -> apply_add(-(or & ~x)). OR: break if (~and & x) == 0; tag if (~and & x) == (~or & x) -> apply_add(~and & x).
-Range sqrt / range floor-divide by d + range add + sum: node {sum, max, min, lazy_add, len}. sqrt: break if max <= 1. If max - f(max) == min - f(min) the whole segment drops by the same amount -> apply_add(-(max - f(max))); otherwise recurse. f = floor_sqrt (fix float with while loops) or floor_div(a, d) = a/d - ((a^d) < 0 && a%d).

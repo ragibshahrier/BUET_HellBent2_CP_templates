@@ -1,7 +1,4 @@
-Min cost (sum |a_i - b_i|) to make the array non-decreasing (CSES 2132): max-heap pq; for each x: push x; if pq.top() > x: ans += top - x, pop, push x. Strictly increasing (CF 713C): use x - i instead of x.
-```
-for (ll x : a) { pq.push(x); if (pq.top() > x) { ans += pq.top() - x; pq.pop(); pq.push(x); } }
-```
-General slope trick: keep convex piecewise-linear f by breakpoints in two heaps L (max) and R (min) + min value. Add |x - a|: push a to both sides and fix crossing (min += L.top() - R.top() when L.top() > R.top(), swap tops). Prefix-min (f(x) = min over y <= x): clear R. Shift: lazy offsets per heap.
-Max #jobs meeting deadlines (each job: duration d, deadline): sort by deadline, take each job (time += d, push d into max-heap); if time > deadline pop the longest job (time -= top). Answer = heap size. (Gym 101806T: deadline = x + y, duration = y.)
-Array stabilization with gcd (CF 1547F): duplicate the array, gcd sparse table, binary search smallest len such that gcd(a[i..i+len]) is the same for all i.
+Min sum |a_i - b_i| to make a non-decreasing: slope_trick_basic.cpp. Strictly increasing: run it on a_i - i.
+General slope trick: convex piecewise-linear f stored as breakpoints in two heaps L (max) and R (min) + min value. Add |x - a|: push a into both, fix crossing (min += L.top() - R.top() when L.top() > R.top(), swap the tops). Prefix-min (f(x) = min over y <= x): clear R. Shifts: lazy offset per heap.
+Jobs with duration d and deadline, maximize the number done: sort by deadline, take each job (time += d, push d in a max-heap); if time > deadline pop the longest (time -= top). Answer = heap size. (job with start x and length y: deadline = x + y, duration = y.)
+Min steps to make all a_i equal with a_i = gcd(a_i, a_{i+1}) (cyclic) each step: duplicate the array, gcd sparse table, binary search smallest len such that gcd(a[i..i+len]) is the same for all i.

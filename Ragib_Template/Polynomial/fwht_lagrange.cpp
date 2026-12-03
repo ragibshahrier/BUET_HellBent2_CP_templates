@@ -1,4 +1,4 @@
-// XOR convolution: fwht(a,0), fwht(b,0), c[i] = a[i]*b[i], fwht(c,1). size power of 2. (AND/OR conv: DP/sos). mod: multiply by inv(n)
+// XOR convolution: fwht(a,0), fwht(b,0), c[i] = a[i]*b[i], fwht(c,1). size power of 2. (AND/OR conv: Tamim DP/sos). mod: multiply by inv(n)
 void fwht(vector<ll> &a, bool inv) {
     int n = a.size();
     for (int len = 1; len < n; len <<= 1) for (int i = 0; i < n; i += 2 * len) for (int j = i; j < i + len; j++) { ll u = a[j], v = a[j + len]; a[j] = u + v, a[j + len] = u - v; }

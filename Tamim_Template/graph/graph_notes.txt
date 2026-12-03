@@ -1,4 +1,4 @@
-Bridges / articulation points: Rayyan graph/bridges (LowLink). Rollback DSU: Ragib DataStructures. Diameter: Rayyan trees.
-Tree center(s): peel leaves layer by layer (queue of deg-1 vertices) until <= 2 vertices remain; or middle vertex/vertices of a diameter path.
-Common part of paths a-b and x-y in a tree: c = {lca(a,x), lca(a,y), lca(b,x), lca(b,y)}, take the two deepest u, v. Intersection is path u-v iff u and v lie on both paths (dist(a,u)+dist(u,b)==dist(a,b) etc.), else empty.
-Max number of edge-disjoint simple cycles, small m (<= 20): enumerate edge masks forming one cycle (all degrees 0/2, connected), then dp[mask] = max over cycle subsets cyc of mask of dp[mask^cyc]+1. O(3^m)-ish.
+Bridges / articulation points: graph/bridges_articulation. Rollback DSU: Ragib DataStructures. Diameter: bfs from any vertex to the farthest a, bfs from a to the farthest b, diameter = a-b.
+Tree center(s): peel leaves layer by layer (queue of degree-1 vertices) until <= 2 remain; or the middle vertex/vertices of a diameter path.
+Common part of tree paths a-b and x-y: among lca(a,x), lca(a,y), lca(b,x), lca(b,y) take the two deepest u, v. The intersection is path u-v iff u and v lie on both paths (dist(a,u)+dist(u,b) == dist(a,b), same for x-y), else empty.
+Max number of edge-disjoint simple cycles, m <= 20 edges: enumerate edge masks forming one cycle (all degrees 0 or 2, connected), dp[mask] = max over cycles cyc inside mask of dp[mask^cyc] + 1.

@@ -1,2 +1,2 @@
-Min clique cover / partition into "good" subsets (n<=18): mark good[mask] (clique: for each i in mask, (mask & adj[i]) == mask with adj[i] including i). dp[mask] = 1 if good, else min over submasks s of mask with good[s] of 1 + dp[mask^s]. Submask loop for (s=m; s; s=(s-1)&m), total O(3^n).
-Counting pairs with a range sum constraint (CF1355C, x in [A,B], y in [B,C], z in [C,D], x+y>z): for each x add +1 on [x+B, x+C] with a difference array, prefix-sum to get #(x,y) with x+y=s, then add cnt[s] * #z in [C, min(s-1,D)].
+Partition n <= 18 vertices into the min number of cliques (or any "good" subsets): good[mask] (clique iff for each i in mask, (mask & adj[i]) == mask with i in adj[i]). dp[mask] = min over good submasks s of 1 + dp[mask^s]; submask loop in DP/sos.cpp, O(3^n).
+Count triples x in [A,B], y in [B,C], z in [C,D] with x+y > z: for each x add +1 on [x+B, x+C] (difference array) -> cnt[s] = #(x,y) with sum s; ans += cnt[s] * #z in [C, min(s-1, D)].

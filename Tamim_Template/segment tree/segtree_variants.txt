@@ -1,6 +1,6 @@
-Base trees: Rayyan data_structures/segment_tree (lazy add generic, iterative point update), lazy_assign_add, segtree_2d. Only Node + merge (+ apply) change:
+Base trees: point_update (Node + merge), lazy_assign_add, segtree_2d, dynamic segtree, persistent. Usually only Node + merge (+ apply) change:
 Min with index: Node {mn, idx}, merge keeps the smaller (tie: left). Identity {INF, -1}.
-Max subarray sum in range: Node {sum, pref, suff, best}; merge: sum = a.sum+b.sum, pref = max(a.pref, a.sum+b.pref), suff = max(b.suff, b.sum+a.suff), best = max(a.best, b.best, a.suff+b.pref). Identity for out-of-range: return the other side (or very negative values).
-Range xor-update, range xor-query: apply(x) on node: if segment length is odd, val ^= x; lazy ^= x.
-Range xor-update with range SUM (CF 242E): keep 20 trees, one per bit, storing the count of ones; update flips bit trees where x has the bit (cnt = len - cnt, lazy ^= 1); sum = sum over bits cnt_b * 2^b.
-Distinct elements in [l,r] with point updates (all distinct?): nxt[i] = next index with same value (INF if none); range is all-distinct iff min(nxt[l..r]) > r. Maintain set<int> of positions per value; on change fix nxt of the predecessor in the old set and in the new set, and nxt of i itself (point updates on a min segtree). For counting distinct: offline sort by r with BIT on last occurrence, or Mo.
+Max subarray sum in a range: Node {sum, pref, suff, best}; sum = a.sum+b.sum, pref = max(a.pref, a.sum+b.pref), suff = max(b.suff, b.sum+a.suff), best = max(a.best, b.best, a.suff+b.pref). Out of range: return the other side.
+Range xor-update, range xor-query: apply(x): if segment length is odd, val ^= x; lazy ^= x.
+Range xor-update, range SUM: 20 trees, one per bit, storing the count of ones; update flips bit trees where x has the bit (cnt = len - cnt, lazy ^= 1); sum = sum over bits cnt_b * 2^b.
+Point updates, query "are all values in a[l..r] distinct": nxt[i] = next index with the same value (INF if none); distinct iff min(nxt[l..r]) > r. set<int> of positions per value; on change fix nxt of the predecessors in the old and new sets and nxt[i] (point updates on a min segtree). Counting distinct: offline by r with BIT on last occurrence, or Mo.

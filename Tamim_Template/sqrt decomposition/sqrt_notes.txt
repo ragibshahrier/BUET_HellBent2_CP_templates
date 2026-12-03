@@ -1,3 +1,3 @@
-Blocks of size B = sqrt(n)+1, block id = i / B. Range update: loop partial ends element-wise, full blocks get a block tag. Point query = a[i] + tag[i/B] (CSES 1651).
-Arithmetic-progression add (add 1,2,3,... on [a,b]) + range sum (CSES 1736 polynomial queries): per block keep sum and lazy (first f, count s) meaning element j of the block gets f + s*j. Full block gets f += cur, s += 1, cur += B; partial parts update elements and block sum directly. Query adds sum of AP: n*(first+last)/2 with first = f + s*l, step s. Segtree alternative: lazy (first, step) composes by addition; segment of length len gets len*first + step*len*(len-1)/2, right child first += step*leftLen.
-Missing coin sum queries: see Persistent Segment Tree notes.
+Base: sqrt_decomp.cpp (range add, point query, range sum).
+Add an arithmetic progression 1,2,3,... on [a,b], range sum: per block keep sum and lazy (f, s) meaning element j of the block gets f + s*j. Full block: f += cur, s += 1, cur += B; partial parts update elements and block sum directly. Query adds an AP sum: cnt*(first+last)/2. Segtree alternative: lazy (first, step) composes by addition; length len gets len*first + step*len*(len-1)/2, right child first += step*leftLen.
+Smallest sum not obtainable from a[l..r]: see Persistent Segment Tree notes.

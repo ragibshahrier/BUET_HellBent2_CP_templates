@@ -1,1 +1,1 @@
-Regular bracket sequence with '?' (each '?' costs a for '(' and b for ')', CF 3D): set every '?' to ')' (pay b) and push (a-b, i) into a min-heap; whenever balance < 0, flip the cheapest pushed '?' to '(' (pay a-b, balance += 2); if heap empty -> -1. Final balance must be 0.
+Bracket string with '?', each '?' costs a as '(' or b as ')', min cost regular sequence: set every '?' to ')' (pay b), push (a-b, i) into a min-heap; whenever balance < 0 flip the cheapest pushed '?' to '(' (pay a-b, balance += 2), heap empty -> -1. Final balance must be 0.

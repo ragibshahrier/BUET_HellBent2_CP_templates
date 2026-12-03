@@ -61,25 +61,3 @@ int path_max(int u, int v) // max edge weight on the path u - v (LLONG_MIN if u 
         if (up[u][j] != up[v][j]) res = max({res, mx[u][j], mx[v][j]}), u = up[u][j], v = up[v][j];
     return max({res, mx[u][0], mx[v][0]});
 }
-
-/*
-void solve() {
-    int n;
-    cin >> n;
-    vvi g(n + 1);
-    rep(i, 0, n - 1) {
-        int u, v;
-        cin >> u >> v;
-        g[u].pb(v);
-        g[v].pb(u);
-    }
-    build_lca(g, 1);
-    int q;
-    cin >> q;
-    while (q--) {
-        int u, v;
-        cin >> u >> v;
-        cout << get_lca(u, v) << nl;
-    }
-}
-*/

@@ -1,3 +1,3 @@
-u dominates v iff every path root->v passes u. #vertices cut off from root when u is removed = subtree size of u in dom_tree - 1.
-Shortest-path version (CF 757F, destroy one city to make max #friends' shortest distance increase): Dijkstra from s, keep only edges with d[u]+w == d[v] (a DAG), build dominator tree on it, answer = max subtree size over u != s.
-Count pairs (x,y) having two paths from 1 sharing only vertex 1 (Codechef GRAPHCNT): pairs of reachable vertices whose LCA in the dominator tree is the root = C(R,2) - sum over children c of root of C(sz[c],2) (+ pairs with root if needed).
+u dominates v iff every path root->v passes u. #vertices cut off from the root when u is removed = subtree size of u in the dominator tree - 1.
+Remove one vertex so that the most vertices get a larger shortest distance from s: Dijkstra from s, keep edges with d[u]+w == d[v] (DAG), build the dominator tree on it, answer = max subtree size over u != s.
+Count pairs (x, y) that have two paths from vertex 1 sharing only vertex 1: pairs of reachable vertices whose dominator-tree LCA is the root = C(R,2) - sum over root's children c of C(sz[c],2) (+ pairs with the root if they count).
